@@ -61,9 +61,9 @@ struct LongTextCard: View {
             if isTruncated, !showsHeatmap {
                 toggleButton
                     // Leaves at once with the heatmap; returns once the text has settled.
-                    .transition(.asymmetric(
-                        insertion: .opacity.animation(TextRevealMotion.toggleReturnAnimation),
-                        removal: .identity,
+                    .transition(AsymmetricTransition(
+                        insertion: OpacityTransition().animation(TextRevealMotion.toggleReturnAnimation),
+                        removal: IdentityTransition(),
                     ))
             }
         }

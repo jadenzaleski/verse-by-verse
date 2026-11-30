@@ -36,13 +36,13 @@ struct FUMSReporterTests {
         URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
     }
 
-    @Test func `beacon targets the FUMS v3 endpoint with device and session ids`() async {
+    @Test func `beacon targets the FUMS v3 endpoint with device and session ids`() async throws {
         let recorder = Recorder()
         await makeReporter(recorder).report(tokens: ["tok-a"])?.value
 
-        let url = try? #require(recorder.urls.first)
-        #expect(url?.absoluteString.hasPrefix("https://fums.api.bible/f3?") == true)
-        let items = url.map(queryItems) ?? []
+        let url = try #require(recorder.urls.first)
+        #expect(url.absoluteString.hasPrefix("https://fums.api.bible/f3?"))
+        let items = queryItems(url)
         #expect(items.contains(URLQueryItem(name: "dId", value: "device-1")))
         #expect(items.contains(URLQueryItem(name: "sId", value: "session-1")))
         #expect(items.contains(URLQueryItem(name: "t", value: "tok-a")))

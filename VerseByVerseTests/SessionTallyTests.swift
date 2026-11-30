@@ -175,7 +175,7 @@ struct WordHeatmapTests {
             let resolved = color.resolve(in: EnvironmentValues())
             return [resolved.red, resolved.green, resolved.blue]
         }
-        /// Mixing goes through a color space, so allow for rounding.
+        // Mixing goes through a color space, so allow for rounding.
         func close(_ lhs: [Float], _ rhs: [Float]) -> Bool {
             zip(lhs, rhs).allSatisfy { abs($0 - $1) < 0.02 }
         }

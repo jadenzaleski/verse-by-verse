@@ -79,14 +79,11 @@ struct AppLinksTests {
         }
     }
 
-    @Test func `support body keeps the details below a separator`() {
+    @Test func `support body keeps the details below a separator`() throws {
         let body = AppLinks.supportBody()
-        let separatorIndex = try? #require(body.range(of: "---"))
-        #expect(separatorIndex != nil)
+        let separator = try #require(body.range(of: "---"))
         // The user's typing space comes first, details after.
-        let detailsRange = try? #require(body.range(of: "App:"))
-        if let separatorIndex, let detailsRange {
-            #expect(separatorIndex.upperBound <= detailsRange.lowerBound)
-        }
+        let details = try #require(body.range(of: "App:"))
+        #expect(separator.upperBound <= details.lowerBound)
     }
 }

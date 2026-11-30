@@ -46,8 +46,8 @@ struct CopyrightSheetView: View {
                 abbreviation: "KJV",
                 name: "King James Version",
                 copyright: "Public Domain except in the United Kingdom, where a Crown Copyright applies to "
-                + "printing the KJV. See the [Queen's Printers Patent]"
-                + "(http://www.cambridge.org/about-us/who-we-are/queens-printers-patent).",
+                    + "printing the KJV. See the [Queen's Printers Patent]"
+                    + "(http://www.cambridge.org/about-us/who-we-are/queens-printers-patent).",
                 provider: "local",
             ),
         )

@@ -154,8 +154,7 @@ nonisolated struct TypingProgress {
     private func isCorrect(at typingIdx: Int) -> Bool? {
         guard typingIdx < maskedIndices.count else { return nil }
         let wordIdx = maskedIndices[typingIdx]
-        guard wordIdx < words.count else { return nil }
-        guard let typed = typedChar(at: typingIdx) else { return nil }
+        guard wordIdx < words.count, let typed = typedChar(at: typingIdx) else { return nil }
         return typed.lowercased() == expectedLetter(of: words[wordIdx])?.lowercased()
     }
 }

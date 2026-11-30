@@ -11,7 +11,7 @@ import Testing
 /// their order, edges stay on the boundary, and the same seed draws the same mesh.
 @MainActor
 struct SetMeshTests {
-    private static let seeds = Array(0 ..< 500) + [99999, -1, .max, .min]
+    private nonisolated static let seeds = Array(0 ..< 500) + [99999, -1, .max, .min]
 
     @Test func `same seed gives the same mesh`() {
         #expect(SetMesh.positions(seed: 42) == SetMesh.positions(seed: 42))

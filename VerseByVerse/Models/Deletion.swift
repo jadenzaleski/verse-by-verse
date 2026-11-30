@@ -70,10 +70,10 @@ extension Verse {
     }
 }
 
+@MainActor
 extension StudySet {
     /// Deletes this set. Its passages and verses stay in the library, except
     /// verses that were only reachable through the set.
-    @MainActor
     func delete(in context: ModelContext) throws {
         context.delete(self)
         try Verse.sweepOrphans(in: context)

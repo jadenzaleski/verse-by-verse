@@ -67,7 +67,7 @@ struct AddToMemoryView: View {
         let startRef = "\(startChapter):\(startVerse)"
 
         // If both end fields are empty, it's just the starting point
-        if endChapter.isEmpty && endVerse.isEmpty {
+        if endChapter.isEmpty, endVerse.isEmpty {
             return "\(selectedBook) \(startRef)"
         }
 
@@ -121,9 +121,9 @@ struct AddToMemoryView: View {
         // If something is in the end part
         if !endChapter.isEmpty || !endVerse.isEmpty {
             // Both must be non-empty to be valid
-            guard !endChapter.isEmpty, !endVerse.isEmpty else { return false }
-
-            guard let endCh = Int(endChapter), let endVs = Int(endVerse) else { return false }
+            guard !endChapter.isEmpty, !endVerse.isEmpty,
+                  let endCh = Int(endChapter), let endVs = Int(endVerse)
+            else { return false }
 
             // Range checks (end must be logically after start)
             if endCh < startCh {
