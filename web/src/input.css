@@ -17,7 +17,8 @@
    Accent palettes
 
    The iOS app lets you dress a study set in one of six mesh themes; the site
-   borrows those names so the two feel like one product. Each palette declares
+   borrows those names so the two feel like one product, plus the brand's own
+   seafoam (the default) and violet. Each palette declares
    four raw values and nothing else:
 
      --brand-light / --brand-dark          the accent, per color scheme
@@ -34,7 +35,18 @@
    page's.
    --------------------------------------------------------------------------- */
 
+/* Seafoam is the default: the app's own accent and the start of the logo
+   gradient, partnered with the logo's purple. Both are the exact brand colors
+   in either scheme, deliberately the same in light and dark. The exception to
+   the 4.5:1 rule above: #53B8B8 is about 2.2:1 on the light background. */
 :root,
+[data-accent="seafoam"] {
+  --brand-light: #53b8b8;
+  --brand-dark: #53b8b8;
+  --brand-alt-light: #5d4cac;
+  --brand-alt-dark: #5d4cac;
+}
+
 [data-accent="violet"] {
   --brand-light: #604bb2;
   --brand-dark: #8f7fd6;
@@ -88,17 +100,18 @@
    exactly on wide-gamut screens; the hex above stays the sRGB fallback. The
    other palettes are sRGB only — they are site dressing, not brand marks.
 
-   This must key off `[data-accent="violet"]` alone. A bare `:root` here would
+   This must key off `[data-accent="seafoam"]` alone. A bare `:root` here would
    match the document element whatever accent it carries, and — sitting below
-   every palette block — would quietly repaint all six of the others violet on
+   every palette block — would quietly repaint all the others seafoam on
    any wide-gamut screen. The inline head script always writes an explicit
    `data-accent`, so the default still lands in P3; only a visitor with
    JavaScript off falls back to the sRGB hex above, which is the point of it. */
 @supports (color: color(display-p3 1 1 1)) {
-  [data-accent="violet"] {
-    --brand-light: color(display-p3 0.36475 0.2981 0.67432);
-    --brand-alt-light: color(display-p3 0.33 0.6 0.42);
-    --brand-alt-dark: color(display-p3 0.44312 0.69043 0.47852);
+  [data-accent="seafoam"] {
+    --brand-light: color(display-p3 0.43188 0.71289 0.7168);
+    --brand-dark: color(display-p3 0.43188 0.71289 0.7168);
+    --brand-alt-light: color(display-p3 0.36475 0.2981 0.67432);
+    --brand-alt-dark: color(display-p3 0.36475 0.2981 0.67432);
   }
 }
 

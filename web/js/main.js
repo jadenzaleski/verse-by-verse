@@ -25,7 +25,7 @@
      third state that the attribute itself cannot express.
      --------------------------------------------------------------------- */
 
-  const ACCENTS = ["violet", "ocean", "forest", "sunset", "blush", "slate", "twilight"];
+  const ACCENTS = ["seafoam", "violet", "ocean", "forest", "sunset", "blush", "slate", "twilight"];
   const MODES = ["system", "light", "dark"];
 
   const darkMq = window.matchMedia("(prefers-color-scheme: dark)");
@@ -68,7 +68,7 @@
   };
 
   applyMode(read("theme-mode", "system", MODES));
-  applyAccent(read("theme-accent", "violet", ACCENTS));
+  applyAccent(read("theme-accent", "seafoam", ACCENTS));
 
   // A <details> dropdown stays open after a click inside it, which leaves the
   // menu covering the page you just recolored.
