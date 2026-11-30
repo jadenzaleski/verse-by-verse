@@ -7,7 +7,8 @@ import SwiftUI
 
 extension Color {
     static let appPurple = Color("Colors/Purple")
-    static let appGreen = Color("Colors/Green")
+    /// The brand seafoam (`Colors/AccentColor`), fixed: unlike `appAccent` it ignores the user's choice.
+    static let appSeafoam = Color("Colors/AccentColor")
     /// The user's accent (Settings → Appearance), `Colors/AccentColor` by default. Read it
     /// in a view's body so the view redraws when the user changes it.
     static var appAccent: Color {
@@ -34,9 +35,9 @@ extension Color {
 
 @MainActor
 extension LinearGradient {
-    /// The logo's purple-to-green gradient (splash, welcome, best streak).
+    /// The logo's seafoam-to-purple gradient, matching the app icon (splash, welcome, best streak).
     static var appLogo: LinearGradient {
-        LinearGradient(colors: [.appPurple, .appGreen], startPoint: .topLeading, endPoint: .bottomTrailing)
+        LinearGradient(colors: [.appSeafoam, .appPurple], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 }
 
