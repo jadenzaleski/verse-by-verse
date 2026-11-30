@@ -5,14 +5,11 @@
 //  Created by Jaden Zaleski on 11/25/25.
 //
 
-import CryptoKit
-import Foundation
 import SwiftData
 import SwiftUI
 
 struct ProfileView: View {
     private let log = AppLog.category("ProfileView")
-    private let jitter: Float = 0.5
     @AppStorage(.displayName) private var displayName = ""
     @Query private var passages: [Passage]
     @Query private var sessions: [PracticeSession]
@@ -22,12 +19,6 @@ struct ProfileView: View {
     private var sinceDate: String? {
         let earliest = passages.map(\.createdAt).min()
         return earliest.map { "Memorizing since \($0.formatted(date: .long, time: .omitted))" }
-    }
-
-    /// Seed for the avatar mesh — stable per display name so the gradient
-    /// doesn't reshuffle every launch.
-    private var avatarSeed: Int {
-        displayName.isEmpty ? 12345 : displayName.stableSeed
     }
 
     var body: some View {
@@ -71,68 +62,18 @@ struct ProfileView: View {
 
     // MARK: - Avatar
 
+    /// Tapping the avatar opens the same picker as Settings → Avatar.
     private var avatar: some View {
-        var themeGenerator = SeededGenerator(seed: avatarSeed)
-        let point = { (x: Float, y: Float) -> SIMD2<Float> in [x, y] }
-
-        return MeshGradient(
-            width: 2,
-            height: 2,
-            bezierPoints: [
-                MeshGradient.BezierPoint(
-                    position: point(0, 0),
-                    leadingControlPoint: point(0, 0),
-                    topControlPoint: point(0, 0),
-                    trailingControlPoint: point(jitteredNumber(0.5, avatarSeed), 0),
-                    bottomControlPoint: point(0, jitteredNumber(0.5, avatarSeed)),
-                ),
-                MeshGradient.BezierPoint(
-                    position: point(1, 0),
-                    leadingControlPoint: point(jitteredNumber(0.5, avatarSeed), 0),
-                    topControlPoint: point(1, 0),
-                    trailingControlPoint: point(1, 0),
-                    bottomControlPoint: point(1, jitteredNumber(0.5, avatarSeed)),
-                ),
-                MeshGradient.BezierPoint(
-                    position: point(0, 1),
-                    leadingControlPoint: point(0, 1),
-                    topControlPoint: point(0, jitteredNumber(0.5, avatarSeed)),
-                    trailingControlPoint: point(jitteredNumber(0.5, avatarSeed), 1),
-                    bottomControlPoint: point(0, 1),
-                ),
-                MeshGradient.BezierPoint(
-                    position: point(1, 1),
-                    leadingControlPoint: point(jitteredNumber(0.5, avatarSeed), 1),
-                    topControlPoint: point(1, jitteredNumber(0.5, avatarSeed)),
-                    trailingControlPoint: point(1, 1),
-                    bottomControlPoint: point(1, 1),
-                ),
-            ],
-            colors: shuffledColors(
-                from: MeshPalette.all.randomElement(using: &themeGenerator) ?? .ocean,
-                seed: avatarSeed,
-            ),
-        )
-        .scaledToFill()
-        .frame(width: 150, height: 150)
-        .glassEffect(.regular, in: Circle())
-        .shadow(color: .black.opacity(0.35), radius: 6, x: 2, y: 2)
-        .overlay {
-            if !displayName.isEmpty {
-                Text(initials)
-                    .font(.app(size: 50, weight: .black))
-                    .foregroundStyle(.ultraThinMaterial)
-            }
+        NavigationLink {
+            AvatarPickerView()
+        } label: {
+            AvatarView()
+                .glassEffect(.regular, in: Circle())
+                .shadow(color: .black.opacity(0.35), radius: 6, x: 2, y: 2)
         }
-        .clipShape(Circle())
-        .accessibilityHidden(true)
-    }
-
-    /// First letters of up to two words of the display name, safely.
-    private var initials: String {
-        let words = displayName.split(separator: " ").prefix(2)
-        let letters = words.compactMap(\.first).map(String.init).joined().uppercased()
-        return letters.isEmpty ? "•" : letters
+        .buttonStyle(.plain)
+        .accessibilityLabel("Avatar")
+        .accessibilityHint("Choose your avatar's colors")
     }
 
     // MARK: - Lifetime stats
@@ -186,37 +127,6 @@ struct ProfileView: View {
             startPoint: .topLeading,
             endPoint: .bottomTrailing,
         )
-    }
-
-    private func jitteredNumber(_ number: Float, _ seed: Int) -> Float {
-        var generator = SeededGenerator(seed: seed)
-        // set min and max to ensure our result cannot be out of bounds [0.0, 1.0]
-        let minBound = max(0.0, number - jitter)
-        let maxBound = min(1.0, number + jitter)
-        return Float.random(in: minBound ... maxBound, using: &generator)
-    }
-
-    private func shuffledColors(from palette: MeshPalette, seed: Int) -> [Color] {
-        var generator = SeededGenerator(seed: seed)
-        var colors = palette.colors
-
-        colors.shuffle(using: &generator)
-        return colors
-    }
-}
-
-nonisolated extension String {
-    var stableSeed: Int {
-        // 1. Convert string to data using UTF-8 encoding
-        let data = Data(utf8)
-        // 2. Generate a SHA-256 hash (32 bytes / 256 bits)
-        let hash = SHA256.hash(data: data)
-        // 3. Pack the first 8 bytes (64 bits) little-endian, the same value a
-        // native-endian raw load produced, without touching raw memory.
-        let bits = hash.prefix(8).enumerated().reduce(UInt64(0)) { partial, item in
-            partial | (UInt64(item.element) << UInt64(8 * item.offset))
-        }
-        return Int(truncatingIfNeeded: bits)
     }
 }
 

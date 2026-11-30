@@ -33,6 +33,9 @@ struct SettingsView: View {
     @State private var showExportFailed = false
     @State private var showNotificationsDenied = false
 
+    /// Diameter of the Avatar and Appearance rows' trailing previews.
+    private static let rowPreviewSize: CGFloat = 24
+
     var body: some View {
         List {
             profileSection
@@ -92,6 +95,16 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
                     .textInputAutocapitalization(.words)
             }
+
+            NavigationLink {
+                AvatarPickerView()
+            } label: {
+                HStack {
+                    Label("Avatar", image: "lucide.user")
+                    Spacer()
+                    AvatarView(size: Self.rowPreviewSize, showsInitials: false)
+                }
+            }
         } header: {
             Text("PROFILE")
                 .font(Font.app(.footnote, weight: .semibold))
@@ -110,7 +123,7 @@ struct SettingsView: View {
                     Spacer()
                     Circle()
                         .fill(Color.appAccent)
-                        .frame(width: 20, height: 20)
+                        .frame(width: Self.rowPreviewSize, height: Self.rowPreviewSize)
                         .accessibilityHidden(true)
                 }
             }

@@ -26,6 +26,11 @@ enum StorageKeys: String, CaseIterable {
     case accentColor
     /// `AppTheme.rawValue`: system, light or dark.
     case theme
+    /// `MeshTheme.rawValue` for the profile avatar.
+    case avatarTheme
+    /// Random per install (`AvatarSeeds`); together they shape the avatar mesh.
+    case avatarPositionSeed
+    case avatarColorSeed
 }
 
 extension AppStorage {

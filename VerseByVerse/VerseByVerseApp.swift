@@ -28,6 +28,7 @@ struct VerseByVerseApp: App {
         UINavigationBar.appearance().backIndicatorImage = backImage
         UINavigationBar.appearance().backIndicatorTransitionMaskImage = backImage
         showCorruptStoreAlert = AppModelContainer.didRecoverFromCorruptStore
+        AvatarSeeds.ensure()
         // Must be set before launch finishes so a tapped reminder reaches us.
         UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
     }

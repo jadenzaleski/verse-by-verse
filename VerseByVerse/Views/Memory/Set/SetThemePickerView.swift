@@ -13,6 +13,11 @@ struct SetThemePickerView: View {
     @Binding var selectedTheme: MeshTheme
     let positionSeed: Int
     let colorSeed: Int
+    var title: LocalizedStringKey = "Appearance"
+    /// Each tile's shape: set covers are rounded rectangles, the avatar a circle.
+    var tileShape = AnyShape(RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous))
+    /// When set, a toolbar Shuffle button calls it to re-roll the seeds.
+    var onShuffle: (() -> Void)?
 
     @Environment(\.dismiss) private var dismiss
 
@@ -33,9 +38,9 @@ struct SetThemePickerView: View {
                                 positionSeed: positionSeed,
                             )
                             .aspectRatio(1, contentMode: .fit)
-                            .clipShape(RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous))
+                            .clipShape(tileShape)
                             .overlay {
-                                RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous)
+                                tileShape
                                     .stroke(
                                         selectedTheme == theme ? Color.appAccent : Color.clear,
                                         lineWidth: 3,
@@ -54,8 +59,17 @@ struct SetThemePickerView: View {
             }
             .padding()
         }
-        .navigationTitle("Appearance")
+        .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if let onShuffle {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(action: onShuffle) {
+                        Label("Shuffle", image: "lucide.refresh.cw")
+                    }
+                }
+            }
+        }
     }
 }
 
