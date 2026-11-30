@@ -10,6 +10,8 @@ import SwiftUI
 
 struct ContentView: View {
     @State private var selectedTab = 0
+    @AppStorage(.hasSeenWelcome) private var hasSeenWelcome = false
+    @State private var showWelcome = false
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -39,6 +41,17 @@ struct ContentView: View {
         }
         .tabBarMinimizeBehavior(.onScrollDown)
         .supportsShakeToUndo()
+        .onAppear {
+            showWelcome = !hasSeenWelcome
+        }
+        // Swiping it away counts as seen too: it's a welcome, not a gate.
+        .sheet(isPresented: $showWelcome, onDismiss: markWelcomeSeen) {
+            WelcomeView()
+        }
+    }
+
+    private func markWelcomeSeen() {
+        hasSeenWelcome = true
     }
 }
 

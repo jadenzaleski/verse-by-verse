@@ -91,7 +91,7 @@ struct ProfileView: View {
                      label: "Sessions", image: "lucide.circle.check")
             statCard(value: "\(PracticeStats.bestStreak(from: sessions))",
                      label: "Best Streak", image: "lucide.flame",
-                     valueStyle: AnyShapeStyle(streakGradient))
+                     valueStyle: AnyShapeStyle(LinearGradient.appLogo))
             statCard(value: avgScore.map { "\(Int($0 * 100))%" } ?? "—",
                      label: "Avg Score", image: "lucide.chart.line",
                      valueStyle: avgScore.map { AnyShapeStyle(Color.score($0)) } ?? AnyShapeStyle(.primary))
@@ -119,14 +119,6 @@ struct ProfileView: View {
         .frame(maxWidth: .infinity)
         .padding()
         .glassEffect(.regular, in: RoundedRectangle(cornerRadius: AppRadius.lg))
-    }
-
-    private var streakGradient: LinearGradient {
-        LinearGradient(
-            gradient: Gradient(colors: [.appPurple, .appGreen]),
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing,
-        )
     }
 }
 

@@ -32,6 +32,14 @@ extension Color {
     }
 }
 
+@MainActor
+extension LinearGradient {
+    /// The logo's purple-to-green gradient (splash, welcome, best streak).
+    static var appLogo: LinearGradient {
+        LinearGradient(colors: [.appPurple, .appGreen], startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+}
+
 /// Where each score colour starts, as a 0…1 score.
 nonisolated enum ScoreBand {
     static let orange = 0.6

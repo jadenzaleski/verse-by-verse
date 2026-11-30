@@ -100,21 +100,12 @@ struct SettingsView: View {
                 AvatarPickerView()
             } label: {
                 HStack {
-                    Label("Avatar", image: "lucide.user")
+                    Label("Avatar", image: "lucide.paintbrush")
                     Spacer()
                     AvatarView(size: Self.rowPreviewSize, showsInitials: false)
                 }
             }
-        } header: {
-            Text("PROFILE")
-                .font(Font.app(.footnote, weight: .semibold))
-        }
-    }
 
-    // MARK: - General
-
-    private var generalSection: some View {
-        Section {
             NavigationLink {
                 AppearanceView()
             } label: {
@@ -127,7 +118,16 @@ struct SettingsView: View {
                         .accessibilityHidden(true)
                 }
             }
+        } header: {
+            Text("PROFILE")
+                .font(Font.app(.footnote, weight: .semibold))
+        }
+    }
 
+    // MARK: - General
+
+    private var generalSection: some View {
+        Section {
             shareRow(
                 "Export My Data",
                 image: "lucide.share",

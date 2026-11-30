@@ -23,13 +23,7 @@ struct SplashView: View {
                     .font(.system(size: 80))
                     .symbolEffect(.drawOn.byLayer, options: .nonRepeating.speed(0.5), isActive: playOn)
                     .symbolEffect(.drawOff.byLayer.reversed, options: .nonRepeating.speed(1.3), isActive: playOff)
-                    .foregroundStyle(
-                        LinearGradient(
-                            gradient: Gradient(colors: [.appPurple, .appGreen]),
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing,
-                        ),
-                    )
+                    .foregroundStyle(LinearGradient.appLogo)
                     .shadow(color: .black.opacity(0.25), radius: 4, x: 2, y: 2)
             }
             .zIndex(1)

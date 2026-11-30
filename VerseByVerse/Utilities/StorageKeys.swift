@@ -8,7 +8,8 @@
 import SwiftUI
 
 enum StorageKeys: String, CaseIterable {
-    case firstLaunch
+    /// Set once the welcome sheet has been dismissed.
+    case hasSeenWelcome
     case lastUsedTranslation
     case displayName
     case fumsDeviceId

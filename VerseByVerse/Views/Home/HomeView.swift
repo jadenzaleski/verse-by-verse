@@ -20,6 +20,7 @@ struct HomeView: View {
 
     @State private var practicePassage: Passage?
     @State private var practiceVerse: Verse?
+    @State private var showAdd = false
 
     private var greeting: String {
         let hour = Calendar.current.component(.hour, from: Date())
@@ -95,6 +96,10 @@ struct HomeView: View {
         .sheet(item: $practiceVerse) { verse in
             SessionView(verse: verse)
         }
+        // A new passage is due at once, so it shows up in Up Next right here.
+        .sheet(isPresented: $showAdd) {
+            AddToMemoryView()
+        }
         .navigationTitle("Home")
         .toolbarTitleDisplayMode(.large)
         .navigationSubtitle(displayName.isEmpty ? "\(greeting)!" : "\(greeting) \(displayName)!")
@@ -115,24 +120,22 @@ struct HomeView: View {
                 .padding(.top)
 
             if passages.isEmpty, verses.isEmpty {
-                Button(action: onOpenMemory) {
-                    HStack(spacing: AppSpacing.md) {
-                        Image("lucide.book")
-                            .font(.title3)
+                VStack(alignment: .leading, spacing: AppSpacing.md) {
+                    VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+                        Text("No passages yet")
+                            .font(.app(.body, weight: .semibold))
+                        Text("Add a passage or a single verse to start memorizing.")
+                            .font(.app(.caption))
                             .foregroundStyle(.secondary)
-                        VStack(alignment: .leading, spacing: AppSpacing.xxs) {
-                            Text("No passages yet")
-                                .font(.app(.body, weight: .semibold))
-                            Text("Add one in the Memory tab to get started.")
-                                .font(.app(.caption))
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
                     }
-                    .padding()
-                    .contentShape(Rectangle())
+                    Button {
+                        showAdd = true
+                    } label: {
+                        Label("Add Your First Passage", image: "lucide.plus")
+                    }
+                    .buttonStyle(.primary)
                 }
-                .buttonStyle(.plain)
+                .padding()
             } else if duePassages.isEmpty, dueVerses.isEmpty {
                 Button(action: onOpenMemory) {
                     HStack(spacing: AppSpacing.md) {
