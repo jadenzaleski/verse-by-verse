@@ -27,8 +27,6 @@ final class Passage {
     var translation: String = "KJV"
 
     var createdAt: Date = Date()
-    /// Record-format version for future lazy migrations (CloudKit is additive-only).
-    var schemaVersion: Int = 2
 
     @Relationship(inverse: \Verse.passages)
     var verses: [Verse]? = []

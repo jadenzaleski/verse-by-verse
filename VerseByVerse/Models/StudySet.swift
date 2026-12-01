@@ -39,8 +39,6 @@ final class StudySet {
     private var meshThemeRaw: String = MeshTheme.ocean.rawValue
     var createdAt: Date = Date()
     var modifiedAt: Date = Date()
-    /// Record-format version for future lazy migrations (CloudKit is additive-only).
-    var schemaVersion: Int = 1
 
     @Relationship(inverse: \Passage.studySets)
     var passages: [Passage]? = []

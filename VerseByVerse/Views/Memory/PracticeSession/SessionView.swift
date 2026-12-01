@@ -371,7 +371,6 @@ struct SessionView: View {
         let session = PracticeSession(startDate: sessionStartDate)
         session.endDate = now
         session.score = pooledScore
-        session.rating = MemoryScoring.rating(forScore: pooledScore)
         session.passage = passage
         session.standaloneVerse = standaloneVerse
 
@@ -389,7 +388,6 @@ struct SessionView: View {
             activity.session = session
         }
 
-        var longestIntervalDays = 0.0
         for (index, verse) in verses.enumerated() {
             let verseCorrect = tally.verseCorrect[index]
             let verseTotal = tally.verseTotal[index]
@@ -417,9 +415,7 @@ struct SessionView: View {
             review.session = session
 
             verse.memoryState = outcome.state
-            longestIntervalDays = max(longestIntervalDays, outcome.intervalDays)
         }
-        session.scheduledDays = Int(longestIntervalDays)
 
         modelContext.insert(session)
 

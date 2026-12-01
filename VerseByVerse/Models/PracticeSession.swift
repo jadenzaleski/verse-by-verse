@@ -19,16 +19,6 @@ final class PracticeSession {
     var endDate: Date?
     /// Overall score 0…1 across the session's activities.
     var score: Double?
-    /// FSRS rating derived from the score: 1 = Again … 4 = Easy.
-    var rating: Int?
-    /// Days FSRS scheduled until the next review, at completion time.
-    var scheduledDays: Int?
-    /// Actual days elapsed since the previous review, at completion time.
-    var elapsedDays: Int?
-    /// FSRS card state at the time of the review.
-    var state: Int?
-    /// Record-format version for future lazy migrations (CloudKit is additive-only).
-    var schemaVersion: Int = 1
 
     var passage: Passage?
     /// Set when the session practiced a single standalone verse.

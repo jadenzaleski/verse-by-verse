@@ -86,7 +86,6 @@ struct PersistenceTests {
         let session = PracticeSession(startDate: reviewDate.addingTimeInterval(-180))
         session.endDate = reviewDate
         session.score = 0.92
-        session.rating = MemoryScoring.rating(forScore: 0.92)
         session.passage = passage
         for verse in passage.orderedVerses {
             let outcome = scheduler.processReview(state: verse.memoryState, score: 0.92, at: reviewDate)

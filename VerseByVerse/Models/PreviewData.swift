@@ -157,7 +157,6 @@ enum PreviewData {
                 let session = PracticeSession(startDate: reviewDate)
                 session.endDate = reviewDate.addingTimeInterval(180)
                 session.score = score
-                session.rating = MemoryScoring.rating(forScore: score)
                 session.passage = passage
                 context.insert(session)
 

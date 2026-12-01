@@ -41,7 +41,6 @@ struct DataExportTests {
         let session = PracticeSession(startDate: reviewDate.addingTimeInterval(-120))
         session.endDate = reviewDate
         session.score = 0.92
-        session.rating = 3
         session.passage = passage
         context.insert(session)
         let activity = PracticeActivity(position: 0, type: "Verbal Recite", correctCount: 9, totalCount: 10)
@@ -126,7 +125,6 @@ struct DataExportTests {
         let passageSession = try #require(export.sessions.first { $0.passage != nil })
         #expect(passageSession.verse == nil)
         #expect(passageSession.endDate == reviewDate)
-        #expect(passageSession.rating == 3)
         #expect(passageSession.activities.map(\.type) == ["Verbal Recite"])
         #expect(passageSession.activities.first?.correctCount == 9)
 
@@ -151,7 +149,7 @@ struct DataExportTests {
 
     @Test func `json is readable and tagged with a schema version`() throws {
         let json = try #require(String(bytes: makeExport().jsonData(), encoding: .utf8))
-        #expect(json.contains("\"schemaVersion\" : 1"))
+        #expect(json.contains("\"schemaVersion\" : 2"))
         #expect(json.contains("\"appVersion\" : \"1.2.3\""))
         #expect(json.contains("\"exportedAt\" : \"2026-01-02T12:00:00"))
         #expect(json.contains("\n")) // pretty printed

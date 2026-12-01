@@ -228,7 +228,6 @@ struct PassageMemoryScoreChart: View {
         let session = PracticeSession(startDate: day.addingTimeInterval(-300))
         session.endDate = day
         session.score = score
-        session.rating = MemoryScoring.rating(forScore: score)
         context.insert(session)
         sessions.append(session)
 

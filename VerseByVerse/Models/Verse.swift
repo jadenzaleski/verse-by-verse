@@ -42,8 +42,6 @@ final class Verse {
     var lapses: Int = 0
 
     var createdAt: Date = Date()
-    /// Record-format version for future lazy migrations (CloudKit is additive-only).
-    var schemaVersion: Int = 1
 
     var passages: [Passage]? = []
     var studySets: [StudySet]? = []
@@ -220,8 +218,6 @@ final class VerseReview {
     /// ``VerseWords/fingerprint(of:)`` of the verse text when this review was
     /// recorded; empty when unknown. It says which text the positions belong to.
     var textFingerprint: String = ""
-    /// Record-format version for future lazy migrations.
-    var schemaVersion: Int = 1
 
     var verse: Verse?
     var session: PracticeSession?

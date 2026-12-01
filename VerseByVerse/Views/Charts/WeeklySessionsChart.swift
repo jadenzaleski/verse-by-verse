@@ -222,8 +222,6 @@ struct WeeklySessionsChart: View {
         let session = PracticeSession(startDate: day)
         session.endDate = day.addingTimeInterval(300)
         session.score = 0.8
-        session.rating = 3
-        session.scheduledDays = 5
         return session
     }
 

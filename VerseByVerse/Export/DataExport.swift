@@ -14,7 +14,7 @@ import SwiftData
 /// Records point at each other by reference, not by database identity.
 /// Bump ``currentSchemaVersion`` whenever the shape changes.
 nonisolated struct DataExport: Codable, Equatable {
-    static let currentSchemaVersion = 1
+    static let currentSchemaVersion = 2
 
     var schemaVersion = DataExport.currentSchemaVersion
     var exportedAt: Date
@@ -123,10 +123,6 @@ extension DataExport {
         var startDate: Date
         var endDate: Date?
         var score: Double?
-        var rating: Int?
-        var scheduledDays: Int?
-        var elapsedDays: Int?
-        var state: Int?
         var passage: PassageRef?
         /// Set when the session practiced a single standalone verse.
         var verse: VerseRef?
@@ -248,10 +244,6 @@ extension DataExport {
             startDate: session.startDate,
             endDate: session.endDate,
             score: session.score,
-            rating: session.rating,
-            scheduledDays: session.scheduledDays,
-            elapsedDays: session.elapsedDays,
-            state: session.state,
             passage: session.passage.map(PassageRef.init),
             verse: session.standaloneVerse.map(VerseRef.init),
             activities: (session.activities ?? [])
