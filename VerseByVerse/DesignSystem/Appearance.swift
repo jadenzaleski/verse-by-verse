@@ -173,10 +173,29 @@ final class AppearanceStore {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        accent = defaults.string(forKey: StorageKeys.accentColor.rawValue)
-            .flatMap(AccentChoice.init(rawValue:)) ?? .default
-        theme = defaults.string(forKey: StorageKeys.theme.rawValue)
-            .flatMap(AppTheme.init(rawValue:)) ?? .system
+        accent = Self.storedAccent(in: defaults)
+        theme = Self.storedTheme(in: defaults)
+    }
+
+    /// Re-reads both choices, after ``SettingsSync`` brought them from
+    /// another device.
+    func reload() {
+        let storedAccent = Self.storedAccent(in: defaults)
+        let storedTheme = Self.storedTheme(in: defaults)
+        if storedAccent != accent {
+            accent = storedAccent
+        }
+        if storedTheme != theme {
+            theme = storedTheme
+        }
+    }
+
+    private static func storedAccent(in defaults: UserDefaults) -> AccentChoice {
+        defaults.string(forKey: StorageKeys.accentColor.rawValue).flatMap(AccentChoice.init(rawValue:)) ?? .default
+    }
+
+    private static func storedTheme(in defaults: UserDefaults) -> AppTheme {
+        defaults.string(forKey: StorageKeys.theme.rawValue).flatMap(AppTheme.init(rawValue:)) ?? .system
     }
 
     var accentColor: Color {

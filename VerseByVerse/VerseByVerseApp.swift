@@ -29,6 +29,9 @@ struct VerseByVerseApp: App {
         UINavigationBar.appearance().backIndicatorTransitionMaskImage = backImage
         showCorruptStoreAlert = AppModelContainer.didRecoverFromCorruptStore
         AvatarSeeds.ensure()
+        // After the seeds: iCloud's values (another device's avatar, say)
+        // replace this install's, and the appearance picks them up.
+        SettingsSync.shared.start()
         // Must be set before launch finishes so a tapped reminder reaches us.
         UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
     }

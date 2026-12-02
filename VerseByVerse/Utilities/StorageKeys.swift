@@ -32,6 +32,21 @@ enum StorageKeys: String, CaseIterable {
     /// Random per install (`AvatarSeeds`); together they shape the avatar mesh.
     case avatarPositionSeed
     case avatarColorSeed
+
+    /// Whether ``SettingsSync`` mirrors this setting to the user's other
+    /// devices. A switch, so every new key has to decide.
+    var syncsAcrossDevices: Bool {
+        switch self {
+        case .hasSeenWelcome, .lastUsedTranslation, .displayName,
+             .accentColor, .theme, .avatarTheme, .avatarPositionSeed, .avatarColorSeed:
+            true
+        // Per device: a reporting ID, how this screen is sorted, and
+        // reminders, whose permission is granted per device.
+        case .fumsDeviceId, .memorySort, .setSort, .sortReversed, .filterDueOnly, .filterTestament,
+             .dailyReminderEnabled, .dailyReminderMinutes, .streakReminderEnabled, .dueBadgeEnabled:
+            false
+        }
+    }
 }
 
 extension AppStorage {
