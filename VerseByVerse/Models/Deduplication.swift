@@ -43,10 +43,8 @@ enum LibraryDeduplicator {
         var result = Result()
         var losers: [any PersistentModel] = []
 
-        let sessions = try context.fetch(FetchDescriptor<PracticeSession>())
-
         for group in try duplicateGroups(of: context.fetch(FetchDescriptor<Verse>()), by: VerseKey.init) {
-            losers += mergeVerses(group, sessions: sessions, scheduler: scheduler)
+            losers += mergeVerses(group, scheduler: scheduler)
             result.mergedVerses += group.count - 1
         }
         for group in try duplicateGroups(of: context.fetch(FetchDescriptor<Passage>()), by: PassageKey.init) {
@@ -105,11 +103,7 @@ enum LibraryDeduplicator {
     // MARK: - Verses
 
     /// Folds every copy into the first; returns the copies to delete.
-    private static func mergeVerses(
-        _ group: [Verse],
-        sessions: [PracticeSession],
-        scheduler: MemoryScheduler,
-    ) -> [Verse] {
+    private static func mergeVerses(_ group: [Verse], scheduler: MemoryScheduler) -> [Verse] {
         let survivor = group[0]
         let losers = Array(group.dropFirst())
         let practiced = group.filter { !($0.reviews ?? []).isEmpty }
@@ -127,7 +121,7 @@ enum LibraryDeduplicator {
             for review in loser.reviews ?? [] {
                 review.verse = survivor
             }
-            for session in sessions where session.standaloneVerse === loser {
+            for session in loser.standaloneSessions ?? [] {
                 session.standaloneVerse = survivor
             }
         }

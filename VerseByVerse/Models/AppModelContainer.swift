@@ -10,10 +10,15 @@ import SwiftData
 
 /// Builds the app's SwiftData container.
 ///
-/// CloudKit sync is deliberately off (`cloudKitDatabase: .none`) — the models
-/// are CloudKit-compatible so the future flip is a one-line change here plus
-/// entitlements (docs/cloudkit-implementation-guide.md §1.1).
+/// The on-disk store syncs with the user's private iCloud database. iOS
+/// decides whether that can happen (signed in, iCloud on for the app); with
+/// no account the store works locally. In-memory stores (tests, previews)
+/// never sync. Models must stay CloudKit-legal: additive changes only once
+/// the schema is deployed to production.
 enum AppModelContainer {
+    /// Also in the entitlements; ``CloudSyncMonitor`` asks it for the account.
+    static let cloudKitContainerID = "iCloud.com.jadenzaleski.VerseByVerse"
+
     static let schema = Schema([
         Verse.self,
         VerseReview.self,
@@ -33,7 +38,7 @@ enum AppModelContainer {
         let configuration = ModelConfiguration(
             schema: schema,
             isStoredInMemoryOnly: inMemory,
-            cloudKitDatabase: .none,
+            cloudKitDatabase: inMemory ? .none : .private(cloudKitContainerID),
         )
 
         do {

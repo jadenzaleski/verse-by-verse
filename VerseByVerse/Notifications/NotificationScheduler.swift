@@ -5,6 +5,7 @@
 //  Created by Jaden Zaleski on 11/2/26.
 //
 
+import CoreData
 import Foundation
 import Observation
 import SwiftData
@@ -99,8 +100,8 @@ struct SystemNotificationCenter: NotificationCenterProviding {
 /// Call ``refresh()`` whenever something that affects them might have changed.
 /// It is cheap, snapshots the library immediately, and applies the result in
 /// order, so overlapping calls can't interleave. The app calls it at launch, on
-/// foreground and background, after any SwiftData save (debounced), and when a
-/// setting changes.
+/// foreground and background, after any SwiftData save or iCloud import
+/// (debounced), and when a setting changes.
 @MainActor
 @Observable
 final class NotificationScheduler {
@@ -117,7 +118,7 @@ final class NotificationScheduler {
     @ObservationIgnored private var context: ModelContext?
     @ObservationIgnored private var applyChain: Task<Void, Never>?
     @ObservationIgnored private var debounce: Task<Void, Never>?
-    @ObservationIgnored private var saveObserver: NSObjectProtocol?
+    @ObservationIgnored private var saveObservers: [NSObjectProtocol] = []
 
     /// - Parameter center: `nil` uses the real notification center; tests pass a fake.
     init(
@@ -130,14 +131,18 @@ final class NotificationScheduler {
         self.calendar = calendar
     }
 
-    /// Connects the scheduler to the library and starts watching for saves.
+    /// Connects the scheduler to the library and starts watching for saves,
+    /// here and, through iCloud, on the user's other devices (practice on
+    /// one device must quiet the other's reminders, even while it's closed).
     func configure(context: ModelContext) {
         self.context = context
-        guard saveObserver == nil else { return }
-        saveObserver = NotificationCenter.default.addObserver(
-            forName: ModelContext.didSave, object: nil, queue: .main,
-        ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.refreshSoon() }
+        guard saveObservers.isEmpty else { return }
+        for name in [ModelContext.didSave, .NSPersistentStoreRemoteChange] {
+            saveObservers.append(NotificationCenter.default.addObserver(
+                forName: name, object: nil, queue: .main,
+            ) { [weak self] _ in
+                MainActor.assumeIsolated { self?.refreshSoon() }
+            })
         }
     }
 

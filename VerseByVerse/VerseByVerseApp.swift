@@ -32,6 +32,8 @@ struct VerseByVerseApp: App {
         // After the seeds: iCloud's values (another device's avatar, say)
         // replace this install's, and the appearance picks them up.
         SettingsSync.shared.start()
+        // Early, so the first sync events after the store opens are seen.
+        CloudSyncMonitor.shared.start()
         // Must be set before launch finishes so a tapped reminder reaches us.
         UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
     }

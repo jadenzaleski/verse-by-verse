@@ -49,6 +49,11 @@ final class Verse {
     @Relationship(deleteRule: .cascade, inverse: \VerseReview.verse)
     var reviews: [VerseReview]? = []
 
+    /// Sessions that practiced this verse on its own. The inverse of
+    /// ``PracticeSession/standaloneVerse``, which CloudKit requires.
+    @Relationship(inverse: \PracticeSession.standaloneVerse)
+    var standaloneSessions: [PracticeSession]? = []
+
     init(
         translation: String = "KJV",
         book: String = "",
