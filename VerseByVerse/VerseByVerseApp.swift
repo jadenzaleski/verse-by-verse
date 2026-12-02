@@ -90,6 +90,8 @@ struct VerseByVerseApp: App {
         await MainActor.run { statusText = "Fetching Bible data…" }
         NotificationScheduler.shared.configure(context: container.mainContext)
         NotificationScheduler.shared.appBecameActive()
+        // Merge records that sync (or offline use on two devices) created twice.
+        DuplicateSweeper.shared.start(container: container)
         // Verse text may be stored for at most 14 days. Entries expire lazily
         // when read, so sweep the ones nobody asked for again. Off the main
         // thread and not awaited: startup never waits on the sweep.
