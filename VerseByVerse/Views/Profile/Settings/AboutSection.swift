@@ -65,9 +65,6 @@ struct AboutSection: View {
         } header: {
             Text("ABOUT")
                 .font(Font.app(.footnote, weight: .semibold))
-        } footer: {
-            Text("Verse by Verse keeps your passages and practice history on this device and in your iCloud.")
-                .font(.app(.caption2))
         }
     }
 }
