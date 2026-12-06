@@ -138,6 +138,90 @@ struct SettingsSyncTests {
         #expect(reloads == 1)
     }
 
+    @Test func `resetting writes fresh defaults here and to iCloud`() throws {
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set("Jaden", forKey: key(.displayName))
+        defaults.set("dark", forKey: key(.theme))
+        defaults.set("#FF00AA", forKey: key(.accentColor))
+        defaults.set(true, forKey: key(.hasSeenWelcome))
+        defaults.set(111, forKey: key(.avatarColorSeed))
+        var reloads = 0
+        let sync = makeSync(defaults) { reloads += 1 }
+        sync.reconcile()
+        cloud.writes = []
+
+        sync.resetSyncedSettings()
+
+        // iCloud holds the fresh values, not nothing: another device
+        // ignores a removed key, so a removal would never reach it.
+        for (storageKey, expected) in [
+            (StorageKeys.displayName, ""),
+            (.theme, AppTheme.system.rawValue),
+            (.accentColor, AccentChoice.default.rawValue),
+            (.avatarTheme, MeshTheme.ocean.rawValue),
+            (.lastUsedTranslation, "KJV"),
+        ] {
+            #expect(defaults.string(forKey: key(storageKey)) == expected)
+            #expect(cloud.values[key(storageKey)] as? String == expected)
+        }
+        #expect(defaults.bool(forKey: key(.hasSeenWelcome)) == false)
+        #expect(cloud.values[key(.hasSeenWelcome)] as? Bool == false)
+        #expect(reloads == 1)
+    }
+
+    @Test func `resetting re-rolls the avatar seeds`() throws {
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(0, forKey: key(.avatarPositionSeed))
+        defaults.set(0, forKey: key(.avatarColorSeed))
+        let sync = makeSync(defaults)
+
+        sync.resetSyncedSettings()
+        for seedKey in [StorageKeys.avatarPositionSeed, .avatarColorSeed] {
+            let seed = defaults.integer(forKey: key(seedKey))
+            #expect((1 ... 99999).contains(seed))
+            #expect(cloud.values[key(seedKey)] as? Int == seed)
+        }
+    }
+
+    @Test func `resetting leaves device-only settings alone`() throws {
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(true, forKey: key(.dailyReminderEnabled))
+        defaults.set(540, forKey: key(.dailyReminderMinutes))
+        defaults.set("name", forKey: key(.memorySort))
+        defaults.set("abc", forKey: key(.fumsDeviceId))
+        let sync = makeSync(defaults)
+
+        sync.resetSyncedSettings()
+        #expect(defaults.bool(forKey: key(.dailyReminderEnabled)))
+        #expect(defaults.integer(forKey: key(.dailyReminderMinutes)) == 540)
+        #expect(defaults.string(forKey: key(.memorySort)) == "name")
+        #expect(defaults.string(forKey: key(.fumsDeviceId)) == "abc")
+        for storageKey in StorageKeys.allCases where !storageKey.syncsAcrossDevices {
+            #expect(cloud.values[key(storageKey)] == nil)
+        }
+    }
+
+    @Test func `a reset isn't echoed back or undone by the next launch`() throws {
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set("Jaden", forKey: key(.displayName))
+        let sync = makeSync(defaults)
+        sync.reconcile()
+
+        sync.resetSyncedSettings()
+        cloud.writes = []
+        sync.sendLocalChanges()
+        #expect(cloud.writes.isEmpty)
+
+        // A relaunch reconciles again: iCloud's reset values win, so the old
+        // name doesn't come back.
+        makeSync(defaults).reconcile()
+        #expect(defaults.string(forKey: key(.displayName)) == "")
+    }
+
     @Test func `a new account gets this device's settings`() throws {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }

@@ -127,6 +127,23 @@ final class SettingsSync {
         }
     }
 
+    /// Puts every synced setting back to its fresh-install value, here and in
+    /// iCloud (Delete All Data → reset preferences). The values are written,
+    /// not removed: another device ignores a key that disappears from iCloud
+    /// (see the note above on removals), and the next launch would send its
+    /// old value straight back. Written values reach the other devices like
+    /// any other change. Per-device settings are left alone.
+    func resetSyncedSettings() {
+        for key in StorageKeys.allCases where key.syncsAcrossDevices {
+            guard let value = key.resetValue else { continue }
+            defaults.set(value, forKey: key.rawValue)
+            cloud.set(value, forKey: key.rawValue)
+            lastSynced[key.rawValue] = value
+        }
+        log.info("Reset synced settings")
+        onRemoteChange()
+    }
+
     /// Returns whether the local value changed.
     private func write(_ remote: Any, toDefaultsFor key: String) -> Bool {
         lastSynced[key] = remote

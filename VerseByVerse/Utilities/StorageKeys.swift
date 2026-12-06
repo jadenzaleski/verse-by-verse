@@ -47,6 +47,25 @@ enum StorageKeys: String, CaseIterable {
             false
         }
     }
+
+    /// What Delete All Data's "reset preferences" writes for a synced setting
+    /// (``SettingsSync/resetSyncedSettings()``); `nil` for per-device ones,
+    /// which a reset leaves alone. A switch, so every new key has to decide.
+    /// The avatar seeds are re-rolled, so this isn't the same value each call.
+    var resetValue: Any? {
+        switch self {
+        case .hasSeenWelcome: false
+        case .lastUsedTranslation: "KJV"
+        case .displayName: ""
+        case .accentColor: AccentChoice.default.rawValue
+        case .theme: AppTheme.system.rawValue
+        case .avatarTheme: MeshTheme.ocean.rawValue
+        case .avatarPositionSeed, .avatarColorSeed: AvatarSeeds.randomSeed()
+        case .fumsDeviceId, .memorySort, .setSort, .sortReversed, .filterDueOnly, .filterTestament,
+             .dailyReminderEnabled, .dailyReminderMinutes, .streakReminderEnabled, .dueBadgeEnabled:
+            nil
+        }
+    }
 }
 
 extension AppStorage {

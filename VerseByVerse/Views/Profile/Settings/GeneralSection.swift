@@ -6,7 +6,7 @@
 import SwiftData
 import SwiftUI
 
-/// Settings: export the library and clear the Bible text cache.
+/// Settings: export the library, clear the Bible text cache and delete all data.
 struct GeneralSection: View {
     private let log = AppLog.category("SettingsView")
 
@@ -54,6 +54,8 @@ struct GeneralSection: View {
                 Text("Are you sure you want to clear the cache?")
             }
             .accessibilityLabel("Clear Cache")
+
+            DeleteDataRow()
         } header: {
             Text("GENERAL")
                 .font(Font.app(.footnote, weight: .semibold))
@@ -61,6 +63,8 @@ struct GeneralSection: View {
             Text("""
             Clear Cache removes downloaded Bible text.
             Your passages and practice history are not affected.
+            Delete All Data removes your passages, sets and practice history, everywhere. \
+            Export My Data first if you want a copy.
             """)
             .font(.app(.caption2))
         }
