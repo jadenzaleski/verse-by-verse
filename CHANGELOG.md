@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.0-beta.15](https://github.com/jadenzaleski/verse-by-verse/compare/v0.1.0-beta.14...v0.1.0-beta.15) (2026-12-07)
+
+
+### Features
+
+* Add Delete All Data to Settings ([9586b27](https://github.com/jadenzaleski/verse-by-verse/commit/9586b276e3f5df49badc88687bb39eda3e7ff470))
+* Send anonymous practice stats ([6e5f88f](https://github.com/jadenzaleski/verse-by-verse/commit/6e5f88fe5150b0d50ed6a517a060b6bc93f45cf2))
+
+
+### Bug Fixes
+
+* Update PrivacyInfo and about section ([bc961ad](https://github.com/jadenzaleski/verse-by-verse/commit/bc961ad3cf757236157c3ef323bf9dcdc821e970))
+
 ## [0.1.0-beta.14](https://github.com/jadenzaleski/verse-by-verse/compare/v0.1.0-beta.13...v0.1.0-beta.14) (2026-12-03)
 
 
