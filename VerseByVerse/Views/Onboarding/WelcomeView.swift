@@ -98,6 +98,9 @@ struct WelcomeView: View {
             Text("Change it anytime in Settings.")
                 .font(.app(.caption))
                 .foregroundStyle(.secondary)
+            Link("Privacy Policy", destination: AppLinks.privacyPolicy)
+                .font(.app(.caption))
+                .padding(.top, AppSpacing.xs)
         }
     }
 }

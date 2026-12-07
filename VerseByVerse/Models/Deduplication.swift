@@ -112,6 +112,8 @@ enum LibraryDeduplicator {
 
         for loser in losers {
             survivor.addedDirectly = survivor.addedDirectly || loser.addedDirectly
+            // Keep one stats id so the card's reviews stay one chain.
+            survivor.statsCardID = survivor.statsCardID ?? loser.statsCardID
             for passage in loser.passages ?? [] {
                 passage.verses = replacing(loser, with: survivor, in: passage.verses)
             }

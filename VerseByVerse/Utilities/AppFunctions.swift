@@ -38,6 +38,13 @@ nonisolated enum AppFunctions {
         return "\(versionLabel) (\(build))"
     }
 
+    /// The marketing version (e.g. `1.0.0`), capped at the length the stats
+    /// API accepts. `unknown` when the bundle has none.
+    static var marketingVersion: String {
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "unknown"
+        return String(version.prefix(32))
+    }
+
     private static var versionLabel: String {
         switch channel {
         case .development:

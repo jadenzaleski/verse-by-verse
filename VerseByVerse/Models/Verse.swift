@@ -43,6 +43,14 @@ final class Verse {
 
     var createdAt: Date = Date()
 
+    /// A random id that follows this card through the anonymous practice
+    /// stats the app sends (see ``PracticeReviewReporter``), so one verse's
+    /// reviews can be followed over time. It is not derived from anything and
+    /// is shared with nothing else: no user, device or other card is tied to
+    /// it. Optional because a default would give every existing verse the
+    /// same value; it is assigned the first time the verse is reported.
+    var statsCardID: UUID?
+
     var passages: [Passage]? = []
     var studySets: [StudySet]? = []
 
@@ -72,6 +80,17 @@ final class Verse {
 // MARK: - Reference helpers
 
 extension Verse {
+    /// The card's stats id, created on first use and kept from then on.
+    @discardableResult
+    func ensureStatsCardID() -> UUID {
+        if let statsCardID {
+            return statsCardID
+        }
+        let created = UUID()
+        statsCardID = created
+        return created
+    }
+
     var reference: String {
         "\(book) \(chapter):\(number)"
     }

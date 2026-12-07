@@ -57,6 +57,28 @@ struct DeduplicationTests {
         #expect(try verses().count == 1)
     }
 
+    @Test func `the survivor keeps its stats id, or adopts the loser's when it has none`() throws {
+        let kept = insertVerse(created: 2)
+        let other = insertVerse(created: 5)
+        let keptID = kept.ensureStatsCardID()
+        other.ensureStatsCardID()
+        try context.save()
+        _ = try LibraryDeduplicator.run(in: context)
+        #expect(try verses().first?.statsCardID == keptID)
+
+        // The survivor never had an id; the loser did.
+        let bare = insertVerse(created: 1)
+        let carrying = insertVerse(created: 3)
+        let carriedID = carrying.ensureStatsCardID()
+        bare.book = "Psalms"
+        carrying.book = "Psalms"
+        try context.save()
+        _ = try LibraryDeduplicator.run(in: context)
+        let psalms = try verses().filter { $0.book == "Psalms" }
+        #expect(psalms.count == 1)
+        #expect(psalms.first?.statsCardID == carriedID)
+    }
+
     @Test func `the earliest copy survives whatever order they arrived in`() throws {
         let later = insertVerse(created: 5)
         let earlier = insertVerse(created: 2)

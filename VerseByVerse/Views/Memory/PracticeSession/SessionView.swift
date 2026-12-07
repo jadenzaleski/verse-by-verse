@@ -388,6 +388,14 @@ struct SessionView: View {
             activity.session = session
         }
 
+        // What the anonymous stats say about this session as a whole: whether
+        // Verbal Recite was part of the score (a skipped step records nothing),
+        // and the time actually spent in activities, not time in the background.
+        let recited = collectedActivities.contains { $0.type == ActivityStep.verbalRecite.activityType }
+        let activeSeconds = collectedActivities.reduce(0.0) { $0 + $1.endDate.timeIntervalSince($1.startDate) }
+        let sessionSeconds = min(PracticeReviewReport.maxSessionSeconds, max(0, Int(activeSeconds.rounded())))
+        var reports: [PracticeReviewReport] = []
+
         for (index, verse) in verses.enumerated() {
             let verseCorrect = tally.verseCorrect[index]
             let verseTotal = tally.verseTotal[index]
@@ -410,6 +418,25 @@ struct SessionView: View {
             review.missedWordIndices = tally.verseMissed[index].sorted()
             if let text = selectionVerseText(for: verse) {
                 review.textFingerprint = VerseWords.fingerprint(of: text)
+                let wordCount = VerseWords.canonical(text).count
+                if wordCount > 0 {
+                    reports.append(PracticeReviewReport(
+                        cardId: verse.ensureStatsCardID(),
+                        reviewedAt: now,
+                        rating: outcome.rating,
+                        score: verseScore,
+                        recited: recited,
+                        translation: verse.translation,
+                        book: verse.book,
+                        chapter: verse.chapter,
+                        verse: verse.number,
+                        passageVerseCount: verses.count,
+                        verseWordCount: wordCount,
+                        missedWordCount: min(wordCount, tally.verseMissed[index].count),
+                        sessionSeconds: sessionSeconds,
+                        appVersion: AppFunctions.marketingVersion,
+                    ))
+                }
             }
             review.verse = verse
             review.session = session
@@ -426,6 +453,9 @@ struct SessionView: View {
             phase = .failed("Couldn't save your progress: \(error.localizedDescription)")
             return
         }
+
+        // Only a saved session is reported; the send never blocks the screen.
+        PracticeReviewReporter.shared.report(reports)
 
         let nextReview = verses.compactMap(\.nextPractice).min()
         phase = .done(nextReview: nextReview, correct: correct, total: total)
