@@ -21,7 +21,7 @@
 #    same Release scheme — Xcode Cloud's tag condition only supports "begins
 #    with", so it can't route beta vs. stable tags to different workflows. This
 #    script does that differentiation instead: a tag containing "-beta" is the
-#    beta channel (vbv-api-beta), any other tag is production (vbv-api-prod).
+#    beta channel (vbv-api-beta), any other tag is production (vbv-api).
 #    Branch-triggered (non-tag) builds are untouched and keep whatever
 #    Debug.xcconfig already set — see AppFunctions.channel.
 
@@ -57,7 +57,7 @@ if [ -n "$TAG" ]; then
             ;;
         *)
             CHANNEL="production"
-            API_URL="https://vbv-api-prod.jadenzaleski.com"
+            API_URL="https://vbv-api.jadenzaleski.com"
             LOG_LEVEL=2
             ;;
     esac
