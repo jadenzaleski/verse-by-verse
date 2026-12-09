@@ -1,17 +1,5 @@
 # Changelog
 
-## [1.0.0](https://github.com/jadenzaleski/verse-by-verse/compare/v0.1.0-beta.15...v1.0.0) (2026-12-08)
-
-
-### Bug Fixes
-
-* **ci:** Point stable tag builds at the production API host ([f3f9094](https://github.com/jadenzaleski/verse-by-verse/commit/f3f9094de4554971376deff2513bec63a540dd67))
-
-
-### Miscellaneous Chores
-
-* release 1.0.0 ([789a6b4](https://github.com/jadenzaleski/verse-by-verse/commit/789a6b48a995f7d990f5e4bee49067182bac0eca))
-
 ## [0.1.0-beta.15](https://github.com/jadenzaleski/verse-by-verse/compare/v0.1.0-beta.14...v0.1.0-beta.15) (2026-12-07)
 
 
