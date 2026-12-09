@@ -35,7 +35,15 @@ BUILD="${CI_BUILD_NUMBER:-1}"
 echo "ci_pre_xcodebuild: version.txt='$RAW' -> MARKETING_VERSION='$MARKETING', CFBundleVersion='$BUILD'"
 
 cd "$CI_PRIMARY_REPOSITORY_PATH"
-agvtool new-marketing-version "$MARKETING"
+# agvtool new-marketing-version doesn't touch MARKETING_VERSION in this project
+# (generated Info.plist), so every build shipped as 0.0.0. Rewrite the build
+# setting directly and fail loudly if nothing matched.
+PBXPROJ="VerseByVerse.xcodeproj/project.pbxproj"
+if ! grep -q "MARKETING_VERSION = 0.0.0;" "$PBXPROJ"; then
+    echo "ci_pre_xcodebuild: MARKETING_VERSION = 0.0.0 not found in $PBXPROJ" >&2
+    exit 1
+fi
+sed -i '' "s/MARKETING_VERSION = 0\.0\.0;/MARKETING_VERSION = $MARKETING;/" "$PBXPROJ"
 agvtool new-version -all "$BUILD"
 
 INFO_PLIST="VerseByVerse/Info.plist"
