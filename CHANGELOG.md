@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.0.0](https://github.com/jadenzaleski/verse-by-verse/compare/v0.1.0-beta.15...v1.0.0) (2026-12-09)
+
+
+### Bug Fixes
+
+* **ci:** Point stable tag builds at the production API host ([f3f9094](https://github.com/jadenzaleski/verse-by-verse/commit/f3f9094de4554971376deff2513bec63a540dd67))
+* **ci:** Set the marketing version through the build setting ([ae81243](https://github.com/jadenzaleski/verse-by-verse/commit/ae81243fe0c1aca4a6f7832aaf1397748bded6e8))
+
+
+### Reverts
+
+* undo release 1.0.0 to retry it with the fixed CI script ([1e24bd8](https://github.com/jadenzaleski/verse-by-verse/commit/1e24bd87f3850adc85fc5ab7579899e60615ed1f))
+
+
+### Miscellaneous Chores
+
+* release 1.0.0 ([789a6b4](https://github.com/jadenzaleski/verse-by-verse/commit/789a6b48a995f7d990f5e4bee49067182bac0eca))
+
 ## [0.1.0-beta.15](https://github.com/jadenzaleski/verse-by-verse/compare/v0.1.0-beta.14...v0.1.0-beta.15) (2026-12-07)
 
 
