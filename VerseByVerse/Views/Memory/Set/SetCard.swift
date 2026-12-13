@@ -47,7 +47,10 @@ struct SetCard: View {
 
                 // Full labels when they fit; abbreviate to P / V on narrow cards.
                 ViewThatFits(in: .horizontal) {
-                    countsRow(passages: "\(passageCount ?? 0) Passages", verses: "\(verseCount ?? 0) Verses")
+                    countsRow(
+                        passages: Self.counted(passageCount ?? 0, "Passage"),
+                        verses: Self.counted(verseCount ?? 0, "Verse"),
+                    )
                     countsRow(passages: "\(passageCount ?? 0) P", verses: "\(verseCount ?? 0) V")
                 }
                 .font(.app(.caption))
@@ -59,6 +62,11 @@ struct SetCard: View {
 }
 
 private extension SetCard {
+    /// "1 Passage", "3 Passages".
+    static func counted(_ count: Int, _ noun: String) -> String {
+        "\(count) \(noun)\(count == 1 ? "" : "s")"
+    }
+
     func countsRow(passages: String, verses: String) -> some View {
         HStack {
             Text(passages).fixedSize(horizontal: true, vertical: false)
