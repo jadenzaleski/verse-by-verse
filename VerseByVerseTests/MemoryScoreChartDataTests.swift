@@ -1,5 +1,5 @@
 //
-//  PassageScoreChartDataTests.swift
+//  MemoryScoreChartDataTests.swift
 //  VerseByVerseTests
 //
 //  Created by Jaden Zaleski on 11/19/26.
@@ -9,10 +9,10 @@ import Foundation
 import Testing
 @testable import VerseByVerse
 
-/// The passage History chart's data — window, practice dots, curve, gradient and
+/// The Memory Score chart's data — window, practice dots, curve, gradient and
 /// drag-to-select — is plain values, so it is tested without a view or a store.
-struct PassageScoreChartDataTests {
-    private typealias ChartData = PassageScoreChartData<Int>
+struct MemoryScoreChartDataTests {
+    private typealias ChartData = MemoryScoreChartData<Int>
 
     private let scheduler = FSRSScheduler()
     private let epoch = Date(timeIntervalSince1970: 1_767_268_800) // 2026-01-01T12:00:00Z

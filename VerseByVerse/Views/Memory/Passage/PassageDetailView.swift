@@ -86,29 +86,9 @@ struct PassageDetailView: View {
 
     // MARK: - Cards
 
-    @ViewBuilder
     private var historyCard: some View {
-        if passageSessions.isEmpty {
-            VStack(alignment: .leading, spacing: AppSpacing.sm) {
-                Text("History")
-                    .font(.app(.title2))
-                Text("No practice history yet.")
-                    .font(.app(.subheadline))
-                    .foregroundStyle(.secondary)
-            }
-            .padding()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .glassEffect(.regular, in: RoundedRectangle(cornerRadius: AppRadius.lg))
-        } else {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("History")
-                    .font(.app(.title2))
-                    .padding([.horizontal, .top])
-                PassageMemoryScoreChart(sessions: passageSessions, verses: passage.orderedVerses)
-                    .padding()
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .glassEffect(.regular, in: RoundedRectangle(cornerRadius: AppRadius.lg))
+        HistoryCard(isEmpty: passageSessions.isEmpty) {
+            PassageMemoryScoreChart(sessions: passageSessions, verses: passage.orderedVerses)
         }
     }
 

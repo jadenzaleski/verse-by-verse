@@ -1,5 +1,5 @@
 //
-//  PassageScoreChartData.swift
+//  MemoryScoreChartData.swift
 //  VerseByVerse
 //
 //  Created by Jaden Zaleski on 11/19/26.
@@ -7,7 +7,7 @@
 
 import Foundation
 
-/// How far back the passage History chart looks.
+/// How far back a Memory Score chart looks.
 nonisolated enum ChartDuration: String, CaseIterable, Identifiable {
     case week = "1W"
     case month = "1M"
@@ -20,13 +20,13 @@ nonisolated enum ChartDuration: String, CaseIterable, Identifiable {
     }
 }
 
-/// Everything the passage History chart draws and reacts to, as plain values:
+/// Everything a Memory Score chart (passage or verse) draws and reacts to, as plain values:
 /// the visible window, the practice dots, the score curve, the line's colour
 /// span and what a drag selects. The view only renders it.
 ///
 /// `ID` identifies a practice session, so a dot can be mapped back to the
 /// session it stands for without this type knowing about SwiftData.
-nonisolated struct PassageScoreChartData<ID: Hashable> {
+nonisolated struct MemoryScoreChartData<ID: Hashable> {
     /// A completed practice session, reduced to what placing its dot needs.
     struct SessionInput {
         var id: ID
@@ -142,7 +142,7 @@ nonisolated struct PassageScoreChartData<ID: Hashable> {
         }
     }
 
-    /// The passage's score at `date`, against every review — correct even when the
+    /// The score at `date`, against every review — correct even when the
     /// latest practice is outside the visible window.
     func score(at date: Date) -> Double {
         MemoryScoreHistory.score(at: date, verses: snapshots, scheduler: scheduler)

@@ -68,7 +68,7 @@ nonisolated struct MemoryScorePoint: Identifiable, Equatable {
     }
 }
 
-/// The passage History chart's score, recomputed from each verse's review
+/// The History chart's score (passage or verse), recomputed from each verse's review
 /// snapshots with the same function the Memory Score card uses
 /// (``MemoryScheduler/memoryScore(of:lastResult:at:)``), so the two cannot disagree.
 nonisolated enum MemoryScoreHistory {

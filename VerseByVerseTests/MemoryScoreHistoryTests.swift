@@ -10,7 +10,7 @@ import SwiftData
 import Testing
 @testable import VerseByVerse
 
-/// The passage History chart's score curve must be the same number the Memory
+/// The History chart's score curve (passage or verse) must be the same number the Memory
 /// Score card shows (last result × retrievability, averaged over verses).
 @MainActor
 struct MemoryScoreHistoryTests {
