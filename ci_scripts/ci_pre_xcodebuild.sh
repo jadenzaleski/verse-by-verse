@@ -39,11 +39,18 @@ cd "$CI_PRIMARY_REPOSITORY_PATH"
 # (generated Info.plist), so every build shipped as 0.0.0. Rewrite the build
 # setting directly and fail loudly if nothing matched.
 PBXPROJ="VerseByVerse.xcodeproj/project.pbxproj"
-if ! grep -q "MARKETING_VERSION = 0.0.0;" "$PBXPROJ"; then
-    echo "ci_pre_xcodebuild: MARKETING_VERSION = 0.0.0 not found in $PBXPROJ" >&2
+#
+# Xcode Cloud runs this script before every xcodebuild invocation, and a Test
+# action makes two (build-for-testing, then test-without-building). So it must
+# be safe to run twice: the second run finds the version already stamped.
+if grep -q "MARKETING_VERSION = 0.0.0;" "$PBXPROJ"; then
+    sed -i '' "s/MARKETING_VERSION = 0\.0\.0;/MARKETING_VERSION = $MARKETING;/" "$PBXPROJ"
+elif grep -q "MARKETING_VERSION = $MARKETING;" "$PBXPROJ"; then
+    echo "ci_pre_xcodebuild: MARKETING_VERSION already stamped as $MARKETING"
+else
+    echo "ci_pre_xcodebuild: neither MARKETING_VERSION = 0.0.0 nor = $MARKETING found in $PBXPROJ" >&2
     exit 1
 fi
-sed -i '' "s/MARKETING_VERSION = 0\.0\.0;/MARKETING_VERSION = $MARKETING;/" "$PBXPROJ"
 agvtool new-version -all "$BUILD"
 
 INFO_PLIST="VerseByVerse/Info.plist"
