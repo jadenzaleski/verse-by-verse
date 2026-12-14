@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.0-beta](https://github.com/jadenzaleski/verse-by-verse/compare/v1.0.0...v1.1.0-beta) (2026-12-14)
+
+
+### Features
+
+* Show the same History chart on verses as on passages ([96e893f](https://github.com/jadenzaleski/verse-by-verse/commit/96e893f597353319101f058b2de8e1e0f2ec5572))
+
+
+### Bug Fixes
+
+* Stop the Practice Sessions chart and history calendar from lagging ([d1500c0](https://github.com/jadenzaleski/verse-by-verse/commit/d1500c073692f08a0a38d94f4c122d50941e0b6d))
+* Use singular "Passage"/"Verse" for counts of one on set cards ([d03e325](https://github.com/jadenzaleski/verse-by-verse/commit/d03e3256454f0a656a2ae3cd65e5aae0431778e6))
+
 ## [1.0.0](https://github.com/jadenzaleski/verse-by-verse/compare/v0.1.0-beta.15...v1.0.0) (2026-12-09)
 
 
