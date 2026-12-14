@@ -8,12 +8,54 @@
 import Charts
 import SwiftUI
 
+/// One day's completed-session count. Its id is the day itself, so a re-render keeps the
+/// same marks instead of treating every one as new.
+struct SessionDayCount: Identifiable, Equatable {
+    let date: Date
+    let count: Int
+
+    var id: Date {
+        date
+    }
+
+    /// One entry per day from the earliest completed session (or `minimumDays` ago, whichever
+    /// is earlier) through today, zero-filled so the line is continuous.
+    static func days(
+        from sessions: [PracticeSession], minimumDays: Int, calendar: Calendar = .current,
+    ) -> [SessionDayCount] {
+        let counts = sessions.completedCountsByDay(calendar: calendar)
+        let today = calendar.startOfDay(for: Date())
+        let earliest = counts.keys.min() ?? today
+        let windowStart = calendar.date(byAdding: .day, value: -(minimumDays - 1), to: today) ?? today
+        var day = min(earliest, windowStart)
+        var result: [SessionDayCount] = []
+        while day <= today {
+            result.append(SessionDayCount(date: day, count: counts[day] ?? 0))
+            guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
+            day = next
+        }
+        return result
+    }
+}
+
 /// A continuously-scrolling daily practice-sessions chart, modeled on the
 /// Health app's Resting Heart Rate graph: a 7-day window that snaps to days,
 /// with the visible window's average shown above. Tapping a day reveals a rule
 /// line and that day's detail in the header.
+///
+/// This only turns the sessions into per-day counts, once per change to them. The
+/// scroll position and selection change every frame while the chart is dragged, so they
+/// live in ``WeeklySessionsChartContent``, which never touches a model object.
 struct WeeklySessionsChart: View {
     let sessions: [PracticeSession]
+
+    var body: some View {
+        WeeklySessionsChartContent(days: SessionDayCount.days(from: sessions, minimumDays: 7))
+    }
+}
+
+private struct WeeklySessionsChartContent: View {
+    let days: [SessionDayCount]
 
     /// Leading (earliest) edge of the visible 7-day window. Drives the average.
     @State private var scrollPositionX: Date
@@ -23,49 +65,18 @@ struct WeeklySessionsChart: View {
     private let calendar = Calendar.current
     private let visibleDayCount = 7
 
-    init(sessions: [PracticeSession]) {
-        self.sessions = sessions
+    init(days: [SessionDayCount]) {
+        self.days = days
         let cal = Calendar.current
         let today = cal.startOfDay(for: Date())
         // Default to the most recent 7-day window.
-        _scrollPositionX = State(initialValue: cal.date(byAdding: .day, value: -6, to: today)!)
-    }
-
-    private struct DayCount: Identifiable {
-        let id = UUID()
-        let date: Date
-        let count: Int
-    }
-
-    /// Completed sessions grouped by calendar day.
-    private var sessionsByDay: [Date: Int] {
-        var counts: [Date: Int] = [:]
-        for session in sessions where session.isCompleted {
-            let day = calendar.startOfDay(for: session.startDate)
-            counts[day, default: 0] += 1
-        }
-        return counts
-    }
-
-    /// One point per day from the earliest session (or a week ago, whichever is
-    /// earlier) through today, with zero-filled gaps so the line is continuous.
-    private var dailyCounts: [DayCount] {
-        let today = calendar.startOfDay(for: Date())
-        let earliest = sessionsByDay.keys.min() ?? today
-        let weekAgo = calendar.date(byAdding: .day, value: -(visibleDayCount - 1), to: today)!
-        var day = min(earliest, weekAgo)
-        var result: [DayCount] = []
-        while day <= today {
-            result.append(DayCount(date: day, count: sessionsByDay[day] ?? 0))
-            day = calendar.date(byAdding: .day, value: 1, to: day)!
-        }
-        return result
+        _scrollPositionX = State(initialValue: cal.date(byAdding: .day, value: -6, to: today) ?? today)
     }
 
     /// Consistent Y domain so busy windows visibly stand taller. The `+ 1`
     /// gives the topmost dot headroom so it isn't clipped at the edge.
     private var yDomain: ClosedRange<Double> {
-        0 ... (Double(max(sessionsByDay.values.max() ?? 0, 3)) + 1)
+        0 ... (Double(max(days.map(\.count).max() ?? 0, 3)) + 1)
     }
 
     private var windowStart: Date {
@@ -73,23 +84,23 @@ struct WeeklySessionsChart: View {
     }
 
     private var windowEnd: Date {
-        calendar.date(byAdding: .day, value: visibleDayCount - 1, to: windowStart)!
+        calendar.date(byAdding: .day, value: visibleDayCount - 1, to: windowStart) ?? windowStart
     }
 
-    private var visibleDays: [DayCount] {
-        dailyCounts.filter { $0.date >= windowStart && $0.date <= windowEnd }
+    private var visibleDays: [SessionDayCount] {
+        days.filter { $0.date >= windowStart && $0.date <= windowEnd }
     }
 
     private var visibleAverage: Double {
-        let days = visibleDays
-        guard !days.isEmpty else { return 0 }
-        return Double(days.reduce(0) { $0 + $1.count }) / Double(days.count)
+        let visible = visibleDays
+        guard !visible.isEmpty else { return 0 }
+        return Double(visible.reduce(0) { $0 + $1.count }) / Double(visible.count)
     }
 
-    private var selectedDay: DayCount? {
+    private var selectedDay: SessionDayCount? {
         guard let rawSelectedDate else { return nil }
         let day = calendar.startOfDay(for: rawSelectedDate)
-        return dailyCounts.first { calendar.isDate($0.date, inSameDayAs: day) }
+        return days.first { $0.date == day }
     }
 
     var body: some View {
@@ -158,28 +169,25 @@ struct WeeklySessionsChart: View {
     // MARK: - Chart
 
     private var chart: some View {
-        Chart(dailyCounts) { day in
-            LineMark(
-                x: .value("Day", day.date, unit: .day),
-                y: .value("Sessions", day.count),
-            )
-            .interpolationMethod(.linear)
-            .foregroundStyle(Color.appAccent)
+        Chart {
+            ForEach(days) { day in
+                LineMark(
+                    x: .value("Day", day.date, unit: .day),
+                    y: .value("Sessions", day.count),
+                )
+                .interpolationMethod(.linear)
+                .foregroundStyle(Color.appAccent)
 
-            PointMark(
-                x: .value("Day", day.date, unit: .day),
-                y: .value("Sessions", day.count),
-            )
-            .foregroundStyle(Color.appAccent)
-            .symbol {
-                // Opaque center masks the line passing behind the hollow dot.
-                Circle()
-                    .fill(Color(.systemBackground))
-                    .overlay { Circle().stroke(Color.appAccent, lineWidth: 2) }
-                    .frame(width: 9, height: 9)
+                PointMark(
+                    x: .value("Day", day.date, unit: .day),
+                    y: .value("Sessions", day.count),
+                )
+                .symbol {
+                    HollowChartDot(color: .appAccent, diameter: 9, lineWidth: 2)
+                }
             }
 
-            if let selectedDay, calendar.isDate(selectedDay.date, inSameDayAs: day.date) {
+            if let selectedDay {
                 RuleMark(x: .value("Day", selectedDay.date, unit: .day))
                     .foregroundStyle(Color.secondary.opacity(0.4))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
@@ -210,6 +218,7 @@ struct WeeklySessionsChart: View {
                 AxisValueLabel()
             }
         }
+        .compositingGroup() // lets HollowChartDot knock its centre out of the line
         .frame(height: 200)
     }
 }

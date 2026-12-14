@@ -1,7 +1,20 @@
 import SwiftUI
 
+/// A month-by-month heatmap of practice sessions per day.
+///
+/// This only turns the sessions into per-day counts, once per change to them. Paging between
+/// months and selecting a day change state constantly, and that state lives in
+/// ``PracticeHistoryCalendarContent``, which never reads a model object.
 struct PracticeHistoryCalendar: View {
     let sessions: [PracticeSession]
+
+    var body: some View {
+        PracticeHistoryCalendarContent(countsByDay: sessions.completedCountsByDay())
+    }
+}
+
+private struct PracticeHistoryCalendarContent: View {
+    let countsByDay: [Date: Int]
 
     @State private var scrollID: Int? = 0
     @State private var selectedDate: Date?
@@ -13,16 +26,7 @@ struct PracticeHistoryCalendar: View {
 
     private var selectedDayCount: Int {
         guard let day = selectedDayStart else { return 0 }
-        return sessionsByDay[day] ?? 0
-    }
-
-    private var sessionsByDay: [Date: Int] {
-        var counts: [Date: Int] = [:]
-        for session in sessions where session.isCompleted {
-            let day = calendar.startOfDay(for: session.startDate)
-            counts[day, default: 0] += 1
-        }
-        return counts
+        return countsByDay[day] ?? 0
     }
 
     private let calendar = Calendar.current
@@ -124,7 +128,7 @@ struct PracticeHistoryCalendar: View {
         LazyVGrid(columns: columns) {
             ForEach(days.indices, id: \.self) { index in
                 let date = days[index]
-                let count = sessionsByDay[calendar.startOfDay(for: date)] ?? 0
+                let count = countsByDay[calendar.startOfDay(for: date)] ?? 0
                 let isSelected = selectedDayStart == calendar.startOfDay(for: date)
                 let inCurrentMonth = calendar.isDate(date, equalTo: monthDate, toGranularity: .month)
                 let isToday = calendar.isDateInToday(date) && inCurrentMonth

@@ -75,3 +75,17 @@ final class PracticeActivity {
         self.endDate = endDate
     }
 }
+
+extension Sequence<PracticeSession> {
+    /// How many completed sessions started on each calendar day, keyed by the start of that day.
+    ///
+    /// Read every session once. Views that need this per day (the profile chart, the history
+    /// calendar) must build it once per change to the sessions, never inside a per-day loop.
+    func completedCountsByDay(calendar: Calendar = .current) -> [Date: Int] {
+        var counts: [Date: Int] = [:]
+        for session in self where session.isCompleted {
+            counts[calendar.startOfDay(for: session.startDate), default: 0] += 1
+        }
+        return counts
+    }
+}
