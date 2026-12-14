@@ -17,7 +17,11 @@
 
 set -e
 
-cd "$CI_PRIMARY_REPOSITORY_PATH"
+# Xcode Cloud doesn't always set CI_PRIMARY_REPOSITORY_PATH (it was empty in the
+# Test action's test phase), so fall back to the repo root next to ci_scripts/.
+REPO_ROOT="${CI_PRIMARY_REPOSITORY_PATH:-$(cd "$(dirname "$0")/.." && pwd)}"
+
+cd "$REPO_ROOT"
 
 TAG="${CI_TAG:-}"
 if [ -z "$TAG" ]; then

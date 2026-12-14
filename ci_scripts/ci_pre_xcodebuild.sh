@@ -28,13 +28,17 @@
 
 set -e
 
-RAW=$(tr -d '[:space:]' < "$CI_PRIMARY_REPOSITORY_PATH/version.txt")
+# Xcode Cloud doesn't always set CI_PRIMARY_REPOSITORY_PATH (it was empty in the
+# Test action's test phase), so fall back to the repo root next to ci_scripts/.
+REPO_ROOT="${CI_PRIMARY_REPOSITORY_PATH:-$(cd "$(dirname "$0")/.." && pwd)}"
+
+RAW=$(tr -d '[:space:]' < "$REPO_ROOT/version.txt")
 MARKETING=$(printf '%s' "$RAW" | sed 's/-.*//')
 BUILD="${CI_BUILD_NUMBER:-1}"
 
 echo "ci_pre_xcodebuild: version.txt='$RAW' -> MARKETING_VERSION='$MARKETING', CFBundleVersion='$BUILD'"
 
-cd "$CI_PRIMARY_REPOSITORY_PATH"
+cd "$REPO_ROOT"
 # agvtool new-marketing-version doesn't touch MARKETING_VERSION in this project
 # (generated Info.plist), so every build shipped as 0.0.0. Rewrite the build
 # setting directly and fail loudly if nothing matched.
