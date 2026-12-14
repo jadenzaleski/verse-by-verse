@@ -6,6 +6,8 @@
 	<string>$(API_BASE_URL)</string>
 	<key>DEFAULT_LOG_LEVEL</key>
 	<string>$(DEFAULT_LOG_LEVEL)</string>
+	<key>ICloudContainerID</key>
+	<string>$(ICLOUD_CONTAINER_ID)</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Montserrat-VariableFont_wght.ttf</string>

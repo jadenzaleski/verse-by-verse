@@ -15,3 +15,9 @@ DEFAULT_LOG_LEVEL = 2
 
 // Marks this as the beta/TestFlight channel.
 SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) BETA
+
+// Production identity (shared by TestFlight and the App Store).
+APP_BUNDLE_ID = com.jadenzaleski.VerseByVerse
+APP_DISPLAY_NAME = Verse
+ICLOUD_CONTAINER_ID = iCloud.com.jadenzaleski.VerseByVerse
+APP_ICON_NAME = logo

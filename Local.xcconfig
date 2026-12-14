@@ -12,3 +12,11 @@ API_BASE_URL = http:/$()/127.0.0.1:8000
 
 // LogLevel raw values: 0=trace, 1=debug, 2=info, 3=warning, 4=error, 5=fault.
 DEFAULT_LOG_LEVEL = 1
+
+// Development identity: installs beside the real app as its own app with its
+// own local store and its own CloudKit container, so Xcode builds on a device
+// never mix with TestFlight / App Store data.
+APP_BUNDLE_ID = com.jadenzaleski.VerseByVerse.dev
+APP_DISPLAY_NAME = Verse Dev
+ICLOUD_CONTAINER_ID = iCloud.com.jadenzaleski.VerseByVerse.dev
+APP_ICON_NAME = logo-dev

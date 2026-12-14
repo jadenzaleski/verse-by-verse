@@ -16,8 +16,18 @@ import SwiftData
 /// never sync. Models must stay CloudKit-legal: additive changes only once
 /// the schema is deployed to production.
 enum AppModelContainer {
-    /// Also in the entitlements; ``CloudSyncMonitor`` asks it for the account.
-    static let cloudKitContainerID = "iCloud.com.jadenzaleski.VerseByVerse"
+    /// Comes from the build configuration's `ICLOUD_CONTAINER_ID` (Info.plist
+    /// and entitlements both use it). Debug and Local builds use a separate
+    /// `.dev` container, so Xcode builds on a device never share a store or an
+    /// iCloud database with TestFlight or App Store builds.
+    /// ``CloudSyncMonitor`` asks it for the account.
+    static let cloudKitContainerID: String = {
+        let fallback = "iCloud.com.jadenzaleski.VerseByVerse"
+        guard let value = Bundle.main.object(forInfoDictionaryKey: "ICloudContainerID") as? String,
+              value.hasPrefix("iCloud.")
+        else { return fallback }
+        return value
+    }()
 
     static let schema = Schema([
         Verse.self,

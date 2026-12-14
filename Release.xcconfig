@@ -16,3 +16,9 @@ API_BASE_URL = https:/$()/vbv-api-dev.jadenzaleski.com
 
 // LogLevel raw values: 0=trace, 1=debug, 2=info, 3=warning, 4=error, 5=fault.
 DEFAULT_LOG_LEVEL = 2
+
+// Production identity (shared by TestFlight and the App Store).
+APP_BUNDLE_ID = com.jadenzaleski.VerseByVerse
+APP_DISPLAY_NAME = Verse
+ICLOUD_CONTAINER_ID = iCloud.com.jadenzaleski.VerseByVerse
+APP_ICON_NAME = logo
