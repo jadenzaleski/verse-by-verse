@@ -32,6 +32,18 @@ set -e
 # Test action's test phase), so fall back to the repo root next to ci_scripts/.
 REPO_ROOT="${CI_PRIMARY_REPOSITORY_PATH:-$(cd "$(dirname "$0")/.." && pwd)}"
 
+# A Test action's test phase restores only the built artifacts and part of the
+# repository, so version.txt isn't there, and nothing needs stamping because the
+# build already happened. An archive without version.txt is a real error.
+if [ ! -f "$REPO_ROOT/version.txt" ]; then
+    if [ "${CI_XCODEBUILD_ACTION:-}" = "archive" ]; then
+        echo "ci_pre_xcodebuild: $REPO_ROOT/version.txt not found for an archive" >&2
+        exit 1
+    fi
+    echo "ci_pre_xcodebuild: $REPO_ROOT/version.txt not found (test phase); nothing to stamp, skipping"
+    exit 0
+fi
+
 RAW=$(tr -d '[:space:]' < "$REPO_ROOT/version.txt")
 MARKETING=$(printf '%s' "$RAW" | sed 's/-.*//')
 BUILD="${CI_BUILD_NUMBER:-1}"
