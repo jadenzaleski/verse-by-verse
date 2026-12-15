@@ -16,7 +16,7 @@ struct VerseByVerseApp: App {
     @State private var statusText = "Loading…"
     @State private var showCorruptStoreAlert = false
     @Environment(\.scenePhase) private var scenePhase
-    private let container = AppModelContainer.make()
+    private let container = AppModelContainer.make(inMemory: AppFunctions.isRunningTests)
     private let bibleStore = BibleStore.shared
     private let networkMonitor = NetworkMonitor.shared
     private let log = AppLog.category("Init")
@@ -92,6 +92,8 @@ struct VerseByVerseApp: App {
     /// up an offline/unreachable state), so startup is bounded by the
     /// network client's 15s timeout in the worst case.
     private func runStartup() async {
+        // Hosted unit tests make their own stores and fakes; skip the live startup.
+        guard !AppFunctions.isRunningTests else { return }
         await MainActor.run { statusText = "Fetching Bible data…" }
         NotificationScheduler.shared.configure(context: container.mainContext)
         NotificationScheduler.shared.appBecameActive()

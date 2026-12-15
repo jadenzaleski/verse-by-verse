@@ -11,6 +11,12 @@ import SwiftUI
 /// Pure build/bundle info reads, no UI — safe to call from any thread, so it
 /// opts out of the project's default MainActor isolation.
 nonisolated enum AppFunctions {
+    /// True when the app is only the host process for the unit tests. They build
+    /// their own in-memory stores, so the live startup (iCloud-backed store,
+    /// notification scheduling, App Attest, network) is skipped: it isn't under
+    /// test and it crashed the test host on Xcode Cloud's simulators.
+    static let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+
     /// The API base URL for this build, resolved at compile time from the active
     /// build configuration's `API_BASE_URL` xcconfig setting (injected via Info.plist).
     /// Logs via the raw `os.Logger` (not `AppLog`, which is MainActor-isolated)
