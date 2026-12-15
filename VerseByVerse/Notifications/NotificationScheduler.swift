@@ -116,6 +116,10 @@ final class NotificationScheduler {
     private let log = AppLog.category("Notifications")
 
     @ObservationIgnored private var context: ModelContext?
+    /// A `ModelContext` doesn't keep its container alive, and fetching on one whose
+    /// container was freed traps inside SwiftData. Debounced refreshes can run after
+    /// whoever set the scheduler up has let go of the container, so hold it here.
+    @ObservationIgnored private var container: ModelContainer?
     @ObservationIgnored private var applyChain: Task<Void, Never>?
     @ObservationIgnored private var debounce: Task<Void, Never>?
     @ObservationIgnored private var saveObservers: [NSObjectProtocol] = []
@@ -136,6 +140,7 @@ final class NotificationScheduler {
     /// one device must quiet the other's reminders, even while it's closed).
     func configure(context: ModelContext) {
         self.context = context
+        container = context.container
         guard saveObservers.isEmpty else { return }
         for name in [ModelContext.didSave, .NSPersistentStoreRemoteChange] {
             saveObservers.append(NotificationCenter.default.addObserver(

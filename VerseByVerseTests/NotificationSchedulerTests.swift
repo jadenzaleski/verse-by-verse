@@ -77,6 +77,37 @@ struct NotificationSchedulerTests {
         try context.save()
     }
 
+    // MARK: - Lifetime
+
+    /// Every scheduler watches `ModelContext.didSave` for the whole process, so a
+    /// save anywhere starts its one-second debounce, and the pending task keeps the
+    /// scheduler alive after whoever owned the library is gone. A context doesn't keep
+    /// its container alive, and fetching on one whose container was freed trapped inside
+    /// SwiftData (it crashed the whole test run on Xcode Cloud).
+    @Test func `a debounced refresh after the library's owner is gone doesn't crash`() async throws {
+        let center = FakeCenter()
+        center.status = .authorized
+        let suite = "vbv-notification-tests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defaults.set(true, forKey: StorageKeys.dailyReminderEnabled.rawValue)
+        let scheduler = NotificationScheduler(center: center, defaults: defaults)
+        do {
+            let temporary = AppModelContainer.make(inMemory: true)
+            scheduler.configure(context: temporary.mainContext)
+        } // the container's owner is gone, as at the end of any test
+        await scheduler.refreshAuthorizationStatus()
+
+        NotificationCenter.default.post(name: ModelContext.didSave, object: nil)
+        // Past the one-second debounce. Other tests save too, which can add refreshes
+        // or delay this one, so wait for it (bounded) instead of for a fixed time.
+        for _ in 0 ..< 100 where center.replaceCalls == 0 {
+            try await Task.sleep(for: .milliseconds(100))
+            await scheduler.waitForPendingWork()
+        }
+
+        #expect(center.replaceCalls >= 1)
+    }
+
     // MARK: - Permission
 
     @Test func `permission is requested the first time and not again once decided`() async {
