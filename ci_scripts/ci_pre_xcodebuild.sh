@@ -28,22 +28,57 @@
 
 set -e
 
-RAW=$(tr -d '[:space:]' < "$CI_PRIMARY_REPOSITORY_PATH/version.txt")
+# Xcode Cloud doesn't always set CI_PRIMARY_REPOSITORY_PATH (it was empty in the
+# Test action's test phase), so fall back to the repo root next to ci_scripts/.
+REPO_ROOT="${CI_PRIMARY_REPOSITORY_PATH:-$(cd "$(dirname "$0")/.." && pwd)}"
+
+# A Test action's test phase restores only the built artifacts and part of the
+# repository, so version.txt isn't there, and nothing needs stamping because the
+# build already happened. An archive without version.txt is a real error.
+if [ ! -f "$REPO_ROOT/version.txt" ]; then
+    if [ "${CI_XCODEBUILD_ACTION:-}" = "archive" ]; then
+        echo "ci_pre_xcodebuild: $REPO_ROOT/version.txt not found for an archive" >&2
+        exit 1
+    fi
+    echo "ci_pre_xcodebuild: $REPO_ROOT/version.txt not found (test phase); nothing to stamp, skipping"
+    exit 0
+fi
+
+RAW=$(tr -d '[:space:]' < "$REPO_ROOT/version.txt")
 MARKETING=$(printf '%s' "$RAW" | sed 's/-.*//')
 BUILD="${CI_BUILD_NUMBER:-1}"
 
 echo "ci_pre_xcodebuild: version.txt='$RAW' -> MARKETING_VERSION='$MARKETING', CFBundleVersion='$BUILD'"
 
-cd "$CI_PRIMARY_REPOSITORY_PATH"
+cd "$REPO_ROOT"
+
+# Builds from Xcode Cloud always ship under the production app identity. The
+# branch-triggered internal TestFlight lane archives the Debug configuration
+# (dev API host, DEV badge), whose local identity is the separate ".dev" app, and
+# App Store Connect rejects an upload whose bundle ID differs from the app
+# record (error 90054). Debug.xcconfig includes this file when it exists.
+cat > CIIdentity.xcconfig <<'XCCONFIG'
+APP_BUNDLE_ID = com.jadenzaleski.VerseByVerse
+APP_DISPLAY_NAME = Verse
+ICLOUD_CONTAINER_ID = iCloud.com.jadenzaleski.VerseByVerse
+APP_ICON_NAME = logo
+XCCONFIG
 # agvtool new-marketing-version doesn't touch MARKETING_VERSION in this project
 # (generated Info.plist), so every build shipped as 0.0.0. Rewrite the build
 # setting directly and fail loudly if nothing matched.
 PBXPROJ="VerseByVerse.xcodeproj/project.pbxproj"
-if ! grep -q "MARKETING_VERSION = 0.0.0;" "$PBXPROJ"; then
-    echo "ci_pre_xcodebuild: MARKETING_VERSION = 0.0.0 not found in $PBXPROJ" >&2
+#
+# Xcode Cloud runs this script before every xcodebuild invocation, and a Test
+# action makes two (build-for-testing, then test-without-building). So it must
+# be safe to run twice: the second run finds the version already stamped.
+if grep -q "MARKETING_VERSION = 0.0.0;" "$PBXPROJ"; then
+    sed -i '' "s/MARKETING_VERSION = 0\.0\.0;/MARKETING_VERSION = $MARKETING;/" "$PBXPROJ"
+elif grep -q "MARKETING_VERSION = $MARKETING;" "$PBXPROJ"; then
+    echo "ci_pre_xcodebuild: MARKETING_VERSION already stamped as $MARKETING"
+else
+    echo "ci_pre_xcodebuild: neither MARKETING_VERSION = 0.0.0 nor = $MARKETING found in $PBXPROJ" >&2
     exit 1
 fi
-sed -i '' "s/MARKETING_VERSION = 0\.0\.0;/MARKETING_VERSION = $MARKETING;/" "$PBXPROJ"
 agvtool new-version -all "$BUILD"
 
 INFO_PLIST="VerseByVerse/Info.plist"
