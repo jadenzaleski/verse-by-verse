@@ -20,3 +20,9 @@ APP_BUNDLE_ID = com.jadenzaleski.VerseByVerse.dev
 APP_DISPLAY_NAME = Verse Dev
 ICLOUD_CONTAINER_ID = iCloud.com.jadenzaleski.VerseByVerse.dev
 APP_ICON_NAME = logo-dev
+
+// Xcode Cloud writes this file (see ci_scripts/ci_pre_xcodebuild.sh) so the
+// internal TestFlight lane, which archives the Debug configuration, ships under
+// the production app identity. It doesn't exist locally, so local Debug builds
+// keep the .dev identity above.
+#include? "CIIdentity.xcconfig"

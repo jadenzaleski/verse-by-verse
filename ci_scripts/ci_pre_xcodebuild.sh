@@ -39,6 +39,18 @@ BUILD="${CI_BUILD_NUMBER:-1}"
 echo "ci_pre_xcodebuild: version.txt='$RAW' -> MARKETING_VERSION='$MARKETING', CFBundleVersion='$BUILD'"
 
 cd "$REPO_ROOT"
+
+# Builds from Xcode Cloud always ship under the production app identity. The
+# branch-triggered internal TestFlight lane archives the Debug configuration
+# (dev API host, DEV badge), whose local identity is the separate ".dev" app, and
+# App Store Connect rejects an upload whose bundle ID differs from the app
+# record (error 90054). Debug.xcconfig includes this file when it exists.
+cat > CIIdentity.xcconfig <<'XCCONFIG'
+APP_BUNDLE_ID = com.jadenzaleski.VerseByVerse
+APP_DISPLAY_NAME = Verse
+ICLOUD_CONTAINER_ID = iCloud.com.jadenzaleski.VerseByVerse
+APP_ICON_NAME = logo
+XCCONFIG
 # agvtool new-marketing-version doesn't touch MARKETING_VERSION in this project
 # (generated Info.plist), so every build shipped as 0.0.0. Rewrite the build
 # setting directly and fail loudly if nothing matched.

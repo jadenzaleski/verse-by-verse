@@ -27,3 +27,6 @@ web/dist/
 web/_site/
 .idea
 .playwright-mcp/
+
+# Written per-build by ci_scripts/ci_pre_xcodebuild.sh (production identity for CI).
+/CIIdentity.xcconfig
