@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0-beta.1](https://github.com/jadenzaleski/verse-by-verse/compare/v1.1.0-beta...v1.1.0-beta.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* Compile Release builds and make Xcode Cloud builds and tests work ([5934ff7](https://github.com/jadenzaleski/verse-by-verse/commit/5934ff75e9e9a32d3ace44af9c56f1eec7378183))
+
 ## [1.1.0-beta](https://github.com/jadenzaleski/verse-by-verse/compare/v1.0.0...v1.1.0-beta) (2026-12-14)
 
 
