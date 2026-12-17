@@ -6,12 +6,14 @@
 import SwiftData
 import SwiftUI
 
-/// Settings: export the library, clear the Bible text cache and delete all data.
+/// Settings: haptics, export the library, clear the Bible text cache and delete all data.
 struct GeneralSection: View {
     private let log = AppLog.category("SettingsView")
 
     @Environment(BibleStore.self) private var bibleStore
     @Environment(\.modelContext) private var modelContext
+
+    @AppStorage(.hapticsEnabled) private var hapticsEnabled = HapticsPreference.defaultValue
 
     @State private var showConfirmClearCache = false
     /// True from tapping Export My Data until the share sheet is on screen;
@@ -30,6 +32,11 @@ struct GeneralSection: View {
 
     private var section: some View {
         Section {
+            Toggle(isOn: $hapticsEnabled) {
+                Label("Haptics", image: "lucide.vibrate")
+            }
+            .accessibilityHint("Vibration feedback, such as when you finish a practice session")
+
             ShareRow(
                 "Export My Data",
                 image: "lucide.share",

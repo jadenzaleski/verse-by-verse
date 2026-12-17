@@ -59,13 +59,9 @@ struct StreakWidget: View {
                                         completed[i] ? .spring(response: 0.3, dampingFraction: 0.40)
                                             : .smooth(duration: dayDelaySeconds), value: revealed,
                                     )
-                                    .sensoryFeedback(
-                                        .impact(
-                                            flexibility: .rigid,
-                                            intensity: intensity,
-                                        ),
-                                        trigger: revealed[safe: i] == true && completed[i],
-                                    )
+                                    .appHaptic(trigger: revealed[safe: i] == true && completed[i]) { _, _ in
+                                        .streakDayPop(intensity: intensity)
+                                    }
                                     .zIndex(1)
 
                                 // I have hidden this for now
@@ -159,7 +155,7 @@ struct StreakWidget: View {
                 .opacity(showBadge ? 1 : 0)
                 .scaleEffect(showBadge ? 1.0 : 0.6)
                 .animation(.spring(response: 0.35, dampingFraction: 0.7), value: showBadge)
-                .sensoryFeedback(.impact(weight: .light, intensity: 0.3), trigger: revealedDigits)
+                .appHaptic(trigger: revealedDigits) { _, _ in .streakDigitTick }
             // now go through each digit
             ForEach(items.indices, id: \.self) { idx in
                 let item = items[idx]
@@ -175,7 +171,7 @@ struct StreakWidget: View {
                             perspective: 0.6,
                         )
                         .animation(.spring(response: 0.35, dampingFraction: 0.7), value: revealedDigits)
-                        .sensoryFeedback(.impact(weight: .light, intensity: 0.3), trigger: revealedDigits)
+                        .appHaptic(trigger: revealedDigits) { _, _ in .streakDigitTick }
                 } else {
                     // Non-digit (e.g., grouping separator) fades with badge, doesn't flip
                     Text(item.char)

@@ -23,6 +23,8 @@ enum StorageKeys: String, CaseIterable {
     case dailyReminderMinutes
     case streakReminderEnabled
     case dueBadgeEnabled
+    /// Whether the app plays haptics. On unless turned off; see ``HapticsPreference``.
+    case hapticsEnabled
     /// `AccentChoice.rawValue`: a preset name or `#RRGGBB`.
     case accentColor
     /// `AppTheme.rawValue`: system, light or dark.
@@ -40,10 +42,12 @@ enum StorageKeys: String, CaseIterable {
         case .hasSeenWelcome, .lastUsedTranslation, .displayName,
              .accentColor, .theme, .avatarTheme, .avatarPositionSeed, .avatarColorSeed:
             true
-        // Per device: a reporting ID, how this screen is sorted, and
-        // reminders, whose permission is granted per device.
+        // Per device: a reporting ID, how this screen is sorted, reminders,
+        // whose permission is granted per device, and haptics, which depend on
+        // the hardware in hand.
         case .fumsDeviceId, .memorySort, .setSort, .sortReversed, .filterDueOnly, .filterTestament,
-             .dailyReminderEnabled, .dailyReminderMinutes, .streakReminderEnabled, .dueBadgeEnabled:
+             .dailyReminderEnabled, .dailyReminderMinutes, .streakReminderEnabled, .dueBadgeEnabled,
+             .hapticsEnabled:
             false
         }
     }
@@ -62,7 +66,8 @@ enum StorageKeys: String, CaseIterable {
         case .avatarTheme: MeshTheme.ocean.rawValue
         case .avatarPositionSeed, .avatarColorSeed: AvatarSeeds.randomSeed()
         case .fumsDeviceId, .memorySort, .setSort, .sortReversed, .filterDueOnly, .filterTestament,
-             .dailyReminderEnabled, .dailyReminderMinutes, .streakReminderEnabled, .dueBadgeEnabled:
+             .dailyReminderEnabled, .dailyReminderMinutes, .streakReminderEnabled, .dueBadgeEnabled,
+             .hapticsEnabled:
             nil
         }
     }
