@@ -22,6 +22,9 @@ struct LongTextCard: View {
     /// When set, a button beside the translation turns the text into a
     /// missed-word heatmap.
     var heatmap: HeatmapData?
+    /// When set, the heatmap turns itself on this long after the card appears
+    /// (once there is history to show); the button still toggles it.
+    var revealsHeatmapAfter: Duration?
 
     @State private var isExpanded = false
     @State private var showsHeatmap = false
@@ -72,6 +75,12 @@ struct LongTextCard: View {
 //        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: AppRadius.lg))
         .animation(TextRevealMotion.revealAnimation(hiddenLines: hiddenLines), value: isExpanded)
         .animation(TextRevealMotion.heatAnimation, value: showsHeatmap)
+        .task(id: heatmap?.hasHistory) {
+            guard let delay = revealsHeatmapAfter, heatmap?.hasHistory == true else { return }
+            try? await Task.sleep(for: delay)
+            guard !Task.isCancelled else { return }
+            showsHeatmap = true
+        }
     }
 
     private var header: some View {

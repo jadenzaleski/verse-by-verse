@@ -12,7 +12,7 @@ private enum SessionPhase: Equatable {
     case loading
     case preview
     case activity
-    case done(nextReview: Date?, correct: Int, total: Int)
+    case done(nextReview: Date?, correct: Int, total: Int, duration: TimeInterval, verseCount: Int, streak: Int)
     case failed(String)
     case loadFailed
 }
@@ -65,6 +65,13 @@ struct SessionView: View {
         return standaloneVerse?.selectionKey
     }
 
+    /// What the completion screen shows as a missed-word heatmap.
+    private var completeTextSource: SessionTextSource? {
+        selectionKey.map {
+            SessionTextSource(title: title, translation: $0.translation, key: $0, verses: verses)
+        }
+    }
+
     private var translationInfo: BibleTranslationInfo {
         bibleStore.translationInfo(forAbbreviation: selectionKey?.translation ?? "")
     }
@@ -106,8 +113,17 @@ struct SessionView: View {
                     SessionPreviewView(steps: steps, onStart: beginSession)
                 case .activity:
                     activityContent
-                case let .done(nextReview, correct, total):
-                    SessionCompleteView(nextReview: nextReview, correct: correct, total: total, onDone: { dismiss() })
+                case let .done(nextReview, correct, total, duration, verseCount, streak):
+                    SessionCompleteView(
+                        nextReview: nextReview,
+                        correct: correct,
+                        total: total,
+                        duration: duration,
+                        verseCount: verseCount,
+                        streak: streak,
+                        textSource: completeTextSource,
+                        onDone: { dismiss() },
+                    )
                 case let .failed(msg):
                     failedView(message: msg)
                 case .loadFailed:
@@ -458,7 +474,17 @@ struct SessionView: View {
         PracticeReviewReporter.shared.report(reports)
 
         let nextReview = verses.compactMap(\.nextPractice).min()
-        phase = .done(nextReview: nextReview, correct: correct, total: total)
+        // Fetched after the save so today's session counts toward the streak.
+        let allSessions = (try? modelContext.fetch(FetchDescriptor<PracticeSession>())) ?? []
+        let streak = PracticeStats.currentStreak(from: allSessions)
+        phase = .done(
+            nextReview: nextReview,
+            correct: correct,
+            total: total,
+            duration: activeSeconds,
+            verseCount: verses.count,
+            streak: streak,
+        )
         log.info("""
         Completed session for \(title): \(correct)/\(total) pooled, \
         \(verses.count) verse reviews written

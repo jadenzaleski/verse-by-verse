@@ -16,6 +16,8 @@ struct SelectionTextCard: View {
     let key: BibleSelectionKey
     /// The verses shown, whose reviews feed the missed-word heatmap.
     let verses: [Verse]
+    /// Turns the heatmap on by itself after this long; see ``LongTextCard``.
+    var revealsHeatmapAfter: Duration?
 
     @Environment(BibleStore.self) private var bibleStore
 
@@ -34,6 +36,7 @@ struct SelectionTextCard: View {
             text: bibleStore.displayText(for: key, placeholder: "Loading..."),
             onRetry: hasFailed ? { Task { await load() } } : nil,
             heatmap: heatmap,
+            revealsHeatmapAfter: revealsHeatmapAfter,
         )
         .task { await load() }
         .retryWhenOnline(if: hasFailed) { await load() }
