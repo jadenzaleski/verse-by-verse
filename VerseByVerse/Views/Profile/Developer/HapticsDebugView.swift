@@ -72,21 +72,18 @@
                     row("\(item.name) weight") { .impact(weight: item.weight, intensity: impactIntensity) }
                 }
                 ForEach(flexibilities, id: \.name) { item in
-                    row("\(item.name) flexibility") { .impact(flexibility: item.flexibility, intensity: impactIntensity) }
+                    row("\(item.name) flexibility") {
+                        .impact(flexibility: item.flexibility, intensity: impactIntensity)
+                    }
                 }
             }
         }
 
         private var selectionSection: some View {
-            Section("Apple: Selection and state") {
+            Section("Apple: Selection") {
                 row("Selection", .selection)
                 row("Increase", .increase)
                 row("Decrease", .decrease)
-                row("Start", .start)
-                row("Stop", .stop)
-                row("Alignment", .alignment)
-                row("Level change", .levelChange)
-                row("Path complete", .pathComplete)
             }
         }
 

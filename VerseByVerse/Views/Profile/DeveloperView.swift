@@ -63,6 +63,12 @@ struct DeveloperView: View {
                 Text("Logs")
             }
 
+            #if DEBUG
+                NavigationLink("Haptics") {
+                    HapticsDebugView()
+                }
+            #endif
+
             if let logFileURL {
                 ShareLink(item: logFileURL) {
                     Label("Share Logs", image: "lucide.share")
