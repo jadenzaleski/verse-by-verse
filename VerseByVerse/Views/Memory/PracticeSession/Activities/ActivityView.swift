@@ -120,6 +120,14 @@ struct ActivityView: View {
             fieldFocused = true
             fieldHasVoiceOverFocus = true
         }
+        // Correct letters stay silent: the system keyboard already ticks for them.
+        .appHaptic(trigger: typedLetters) { old, new in
+            guard new.count > old.count else { return nil }
+            if progress.isComplete {
+                return .stepCompleted
+            }
+            return progress.latestAnswerAnnouncement?.isCorrect == false ? .typedWrong : nil
+        }
     }
 
     private var bottomBar: some View {

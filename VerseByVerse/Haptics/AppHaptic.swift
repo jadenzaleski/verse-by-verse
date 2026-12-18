@@ -18,9 +18,28 @@ enum AppHaptic: Equatable {
     /// A perfect score's ring springing into a star: a soft, rubbery thud to
     /// match the spring, distinct from the sharp tap as the ring lands.
     case starFormed
+    /// A wrong letter in a typing step. A distinct warning, so it stands out
+    /// from the system keyboard's own key tick (correct letters stay silent).
+    case typedWrong
+    /// The last letter of a typing step went in.
+    case stepCompleted
+    /// The session moving on to its next step.
+    case stepAdvanced
+    /// Start on the session overview.
+    case sessionStarted
+    /// A verse or passage was added to memory.
+    case memoryAdded
 
     var feedback: SensoryFeedback {
         switch self {
+        case .typedWrong:
+            .warning
+        case .stepCompleted, .memoryAdded:
+            .success
+        case .stepAdvanced:
+            .selection
+        case .sessionStarted:
+            .impact(weight: .medium)
         case let .streakDayPop(intensity):
             .impact(flexibility: .rigid, intensity: intensity)
         case .streakDigitTick:

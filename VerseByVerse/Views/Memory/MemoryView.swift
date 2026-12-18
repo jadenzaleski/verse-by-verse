@@ -135,6 +135,8 @@ struct MemoryView: View {
     @State private var searchText: String = ""
     @State private var selectedTab: MemoryTopTab = .passages
     @State private var activeSheet: ActiveSheet?
+    /// Counts sets created here, to play the success haptic (this view outlives the sheet).
+    @State private var setsCreated = 0
     @State private var scrollPosition: ScrollPosition = .init(y: 1)
     private let rowAnimation = Animation.snappy
 
@@ -188,6 +190,7 @@ struct MemoryView: View {
             }
         }
         .toolbarTitleDisplayMode(.large)
+        .appHaptic(trigger: setsCreated) { _, _ in .memoryAdded }
         .sheet(item: $activeSheet) { sheet in
             switch sheet {
             case .add:
@@ -198,7 +201,7 @@ struct MemoryView: View {
                 AddSetView(
                     title: "New Set",
                     confirmImage: "lucide.plus",
-                    confirmTint: .green,
+                    confirmTint: Color.appAccent,
                 ) { name, description, theme, positionSeed, colorSeed in
                     let set = StudySet(
                         name: name,
@@ -211,6 +214,7 @@ struct MemoryView: View {
                     try modelContext.save()
                     log.info("Created study set \(name)")
                     selectedTab = .sets
+                    setsCreated += 1
                 }
             }
         }

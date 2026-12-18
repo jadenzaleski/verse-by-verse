@@ -18,6 +18,14 @@ struct HapticCatalogTests {
         #expect(AppHaptic.starFormed.feedback == .impact(flexibility: .soft))
     }
 
+    @Test func `practice and add haptics use their Apple presets`() {
+        #expect(AppHaptic.typedWrong.feedback == .warning)
+        #expect(AppHaptic.stepCompleted.feedback == .success)
+        #expect(AppHaptic.memoryAdded.feedback == .success)
+        #expect(AppHaptic.stepAdvanced.feedback == .selection)
+        #expect(AppHaptic.sessionStarted.feedback == .impact(weight: .medium))
+    }
+
     @Test func `a tap is one brief event at the given strength`() {
         let tap = CHHapticEvent.tap(intensity: 0.8, sharpness: 1, at: 0.25)
         #expect(tap.type == .hapticTransient)

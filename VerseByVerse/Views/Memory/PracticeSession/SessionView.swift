@@ -161,6 +161,12 @@ struct SessionView: View {
         .task(id: loadAttempt) {
             await startSession()
         }
+        .appHaptic(trigger: phase) { old, new in
+            old == .preview && new == .activity ? .sessionStarted : nil
+        }
+        .appHaptic(trigger: stepIndex) { old, new in
+            new > old ? .stepAdvanced : nil
+        }
         .retryWhenOnline(if: phase == .loadFailed) { retryLoad() }
         .retryAfterRateLimit(error: { phase == .loadFailed ? loadError : nil }, perform: { retryLoad() })
         .alert("Quit Session?", isPresented: $showAbandonConfirmation) {

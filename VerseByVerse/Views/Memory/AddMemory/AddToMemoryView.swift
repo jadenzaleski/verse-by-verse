@@ -28,6 +28,8 @@ struct AddToMemoryView: View {
     @State private var endVerse: String = ""
 
     @Namespace private var namespace
+    /// Flips on a successful add, just before the sheet dismisses.
+    @State private var added = false
 
     @FocusState private var focusedField: Field?
 
@@ -232,6 +234,9 @@ struct AddToMemoryView: View {
                 .onChange(of: selectedBook) {
                     handleBookChange()
                 }
+                .appHaptic(trigger: added) { _, isAdded in
+                    isAdded ? .memoryAdded : nil
+                }
                 .onReceive(NotificationCenter.default.publisher(
                     for: UITextField.textDidBeginEditingNotification,
                 )) { obj in
@@ -408,6 +413,7 @@ struct AddToMemoryView: View {
                 }
                 onAdded?(.passages)
             }
+            added = true
             dismiss()
         } catch {
             log.error("Failed to add passage: \(error.localizedDescription)")
