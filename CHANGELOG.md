@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.1.0-beta.2](https://github.com/jadenzaleski/verse-by-verse/compare/v1.1.0-beta.1...v1.1.0-beta.2) (2026-12-18)
+
+
+### Features
+
+* Add a Haptics screen to the Developer view ([8bde6f3](https://github.com/jadenzaleski/verse-by-verse/commit/8bde6f3d2a805779a28f501d9dcf904ffcae8195))
+* Add a Haptics setting and a reusable haptics foundation ([94c41e0](https://github.com/jadenzaleski/verse-by-verse/commit/94c41e02ab714e6731aeceaf65eed7b9236c6300))
+* Add haptics to practice, adding to memory and creating sets ([8e40be6](https://github.com/jadenzaleski/verse-by-verse/commit/8e40be604a44ba00f2f60c5874dfac6cc0708e3f))
+* Animate the session complete screen with a haptic score ring ([d65a219](https://github.com/jadenzaleski/verse-by-verse/commit/d65a2190b59d1bba29747187aba2223f5ace6c14))
+
+
+### Bug Fixes
+
+* Size the passage keyboard bar controls uniformly and add previews ([0de0f89](https://github.com/jadenzaleski/verse-by-verse/commit/0de0f89e1ea9f85d2c37594b25c0b32961078c11))
+* Tint the set confirm buttons with the accent color ([9c32bc1](https://github.com/jadenzaleski/verse-by-verse/commit/9c32bc107c0f5d5dd7ffa6b9bc112def121cdda6))
+
 ## [1.1.0-beta.1](https://github.com/jadenzaleski/verse-by-verse/compare/v1.1.0-beta...v1.1.0-beta.1) (2026-12-15)
 
 
