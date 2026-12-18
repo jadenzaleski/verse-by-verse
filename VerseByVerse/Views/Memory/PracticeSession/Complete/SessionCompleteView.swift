@@ -22,6 +22,8 @@ struct SessionTextSource {
 /// ``SessionStatGrid``, ``SessionCompleteMotion`` and ``SessionCompleteHaptics``
 /// hold the pieces.
 struct SessionCompleteView: View {
+    // MARK: - Input
+
     let nextReview: Date?
     let correct: Int
     let total: Int
@@ -34,6 +36,8 @@ struct SessionCompleteView: View {
     var textSource: SessionTextSource?
     /// Called once Done has finished its work; the parent dismisses the session.
     let onDone: () -> Void
+
+    // MARK: - State
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -54,6 +58,8 @@ struct SessionCompleteView: View {
         /// A score a debug replay pretends the session got; nil is the real one.
         @State private var debugPreset: Int?
     #endif
+
+    // MARK: - Body
 
     var body: some View {
         VStack(spacing: AppSpacing.lg) {
@@ -262,6 +268,8 @@ struct SessionCompleteView: View {
         let lead = ringDuration + Double(tiles.count) * SessionCompleteMotion.tileStagger
         return .seconds(lead + SessionCompleteMotion.heatmapDelay)
     }
+
+    // MARK: - Debug
 
     #if DEBUG
         private func replay(preset: Int?) {
