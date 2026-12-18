@@ -161,7 +161,7 @@ struct SetDetailView: View {
                 positionSeed: set.meshPositionSeed,
                 colorSeed: set.meshColorSeed,
                 confirmImage: "lucide.check",
-                confirmTint: .blue,
+                confirmTint: Color.appAccent,
             ) { name, description, theme, _, _ in
                 set.name = name
                 set.setDescription = description

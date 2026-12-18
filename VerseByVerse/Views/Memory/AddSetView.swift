@@ -143,8 +143,8 @@ struct AddSetView: View {
                         Image(confirmImage)
                     }
                     .accessibilityLabel("Save set")
-                    .tint(confirmTint)
                     .buttonStyle(.glassProminent)
+                    .tint(confirmTint)
                     .disabled(!nameIsValid)
                 }
             }
