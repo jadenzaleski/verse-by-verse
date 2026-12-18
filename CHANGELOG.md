@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/jadenzaleski/verse-by-verse/compare/v1.1.0-beta.2...v1.1.0) (2026-12-18)
+
+
+### Code Refactoring
+
+* Organize SessionCompleteView with MARK sections ([dc61d2b](https://github.com/jadenzaleski/verse-by-verse/commit/dc61d2b2920949266a31c31dced24cc47d9dedd5))
+
 ## [1.1.0-beta.2](https://github.com/jadenzaleski/verse-by-verse/compare/v1.1.0-beta.1...v1.1.0-beta.2) (2026-12-18)
 
 
