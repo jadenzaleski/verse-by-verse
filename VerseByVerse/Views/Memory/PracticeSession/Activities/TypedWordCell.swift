@@ -32,6 +32,9 @@ struct TypedWordCell: View {
     @ScaledMetric(relativeTo: .body) private var boxHeight: CGFloat = 18
     @ScaledMetric(relativeTo: .body) private var letterSize: CGFloat = 12
     @ScaledMetric(relativeTo: .body) private var cursorHeight: CGFloat = 12
+    /// Half of the 10pt line gap `ActivityView`'s `FlowLayout` leaves between
+    /// rows: centers the struck-through typed letter in that gap.
+    @ScaledMetric(relativeTo: .body) private var typedLetterLift: CGFloat = 6
 
     var body: some View {
         HStack(spacing: 0) {
@@ -44,9 +47,16 @@ struct TypedWordCell: View {
                         .padding(.horizontal, 1)
 
                     if let typed = typedChar {
-                        Text(String(typed).uppercased())
-                            .font(.system(size: letterSize, weight: .bold, design: .monospaced))
-                            .foregroundStyle(isWrong ? Color.appDestructive : .white)
+                        if let expected = correctionLetter {
+                            letter(expected)
+                                .foregroundStyle(Color.appDestructive)
+                            letter(typed)
+                                .foregroundStyle(Color.appDestructive)
+                                .offset(y: -(boxHeight / 2 + typedLetterLift))
+                        } else {
+                            letter(typed)
+                                .foregroundStyle(isWrong ? Color.appDestructive : .white)
+                        }
                     } else if isCurrent {
                         // cursor
                         RoundedRectangle(cornerRadius: 1)
@@ -93,7 +103,22 @@ struct TypedWordCell: View {
         }
         // Letters only — punctuation around the word would read as "said,, incorrect".
         let spoken = parts.key.map { String($0) + parts.rest } ?? word
-        return "\(spoken), \(correctness == true ? "correct" : "incorrect")"
+        guard correctness == true else {
+            let typed = typedChar.map { ", you typed \($0)" } ?? ""
+            return "\(spoken), incorrect\(typed)"
+        }
+        return "\(spoken), correct"
+    }
+
+    private func letter(_ char: Character) -> Text {
+        Text(String(char).uppercased())
+            .font(.system(size: letterSize, weight: .bold, design: .monospaced))
+    }
+
+    /// The letter the user should have typed, shown beside what they typed.
+    /// Nil unless the answer was wrong and the word has a typeable letter.
+    private var correctionLetter: Character? {
+        isWrong && typedChar != nil ? parts.key : nil
     }
 
     @ViewBuilder
@@ -147,6 +172,7 @@ struct TypedWordCell: View {
         TypedWordCell(word: "world", typedChar: nil, correctness: nil, isCurrent: true)
         TypedWordCell(word: "“This", typedChar: "t", correctness: true, isCurrent: false)
         TypedWordCell(word: "it.”", typedChar: "x", correctness: false, isCurrent: false)
+        TypedWordCell(word: "“Son,", typedChar: "x", correctness: false, isCurrent: false)
         TypedWordCell(word: "(about", typedChar: nil, correctness: nil, isCurrent: false)
         TypedWordCell(word: "Son,", typedChar: nil, correctness: nil, isCurrent: true)
         TypedWordCell(word: "he", typedChar: nil, correctness: nil, isCurrent: false)

@@ -32,6 +32,9 @@ struct ActivityView: View {
     @State private var keyboardText = ""
     @FocusState private var fieldFocused: Bool
     @AccessibilityFocusState private var fieldHasVoiceOverFocus: Bool
+    /// Gap between rows of words. Scales with Dynamic Type so a wrong answer's
+    /// typed letter, which `TypedWordCell` draws in this gap, stays inside it.
+    @ScaledMetric(relativeTo: .body) private var lineSpacing: CGFloat = 10
 
     private var progress: TypingProgress {
         TypingProgress(passageText: passageText, maskedIndices: maskedIndices, inputText: typedLetters)
@@ -64,7 +67,7 @@ struct ActivityView: View {
                             .font(.app(.subheadline))
                             .foregroundStyle(.secondary)
 
-                        FlowLayout(spacing: 6, lineSpacing: 10) {
+                        FlowLayout(spacing: 6, lineSpacing: lineSpacing) {
                             ForEach(Array(progress.words.enumerated()), id: \.offset) { idx, word in
                                 wordCell(wordIndex: idx, word: word)
                                     .id(idx)

@@ -36,7 +36,7 @@ struct AccessibilityLabelTests {
 
     @Test func `answered words report their result`() {
         #expect(cell("And", typed: "a", correct: true) == "And, correct")
-        #expect(cell("said,", typed: "x", correct: false) == "said, incorrect")
+        #expect(cell("said,", typed: "x", correct: false) == "said, incorrect, you typed x")
         #expect(cell("“This", typed: "t", correct: true) == "This, correct")
     }
 
